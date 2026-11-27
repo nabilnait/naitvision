@@ -70,6 +70,11 @@ const titleWords = h.title.split(' ');
   }
   .hero__video { position: absolute; inset: 0; z-index: -2; display: grid; grid-template-columns: repeat(var(--clips), minmax(0, 1fr)); opacity: var(--opacity-hero-video); background: var(--bg); }
   .hero__clip { width: 100%; height: 100%; object-fit: cover; }
+  /* phones: one loop only (the others are never loaded) */
+  @media (max-width: 760px) {
+    .hero__video { grid-template-columns: 1fr; }
+    .hero__clip:not(:first-child) { display: none; }
+  }
   .hero--video::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(10, 10, 10, .55), rgba(10, 10, 10, .15) 25%, rgba(10, 10, 10, .15) 65%, var(--bg)); }
 
   .hero__content { display: grid; justify-items: center; text-align: center; gap: var(--space-6); }
