@@ -41,7 +41,7 @@ const hasContact = [b.email, b.phone, b.whatsapp].some(showDetail);
 
       <div>
         <h2 class="t-label muted footer__h">{f.legalTitle}</h2>
-        <ul role="list" class="footer__list"><li><a href={f.privacy.href}>{f.privacy.label}</a></li></ul>
+        <ul role="list" class="footer__list"><li><a href={f.privacy.href}>{f.privacy.label}</a></li>{c.showTerms && <li><a href={f.terms.href}>{f.terms.label}</a></li>}</ul>
       </div>
 
       <div>

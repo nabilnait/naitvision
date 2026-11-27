@@ -44,3 +44,25 @@ export const isRealHref = (s: string | undefined | null) => !!s && !isTodo(s);
 
 /** A contact detail or link: real, or a placeholder that may be shown in dev. */
 export const showDetail = (s: string | undefined | null) => isRealHref(s) || (showTodos && !!s);
+
+/** "Nog 2 van 3 plaatsen vrij", "Nog 1 plaats vrij", "Volzet", or null when `offer.spotsLeft` is null. */
+export function spotsLabel(c: SiteContent): string | null {
+  const n = c.offer.spotsLeft;
+  if (n === null || n === undefined || Number.isNaN(n)) return null;
+  if (n <= 0) return c.cta.spotsFull;
+  if (n === 1) return c.cta.spotsOne;
+  return c.cta.spotsMany.replace('{n}', String(n)).replace('{max}', String(c.offer.maxClients));
+}
+
+/**
+ * Where every "Plan een gesprek" button goes.
+ * spotsLeft 0 → waitlist form; bookingUrl set → booking page in a new tab; otherwise /contact.
+ */
+export function planCta(c: SiteContent): { label: string; href: string; external: boolean } {
+  if (c.offer.spotsLeft === 0) return { label: c.cta.waitlist, href: '/contact?type=wachtlijst', external: false };
+  if (c.bookingUrl) return { label: c.cta.plan, href: c.bookingUrl, external: true };
+  return { label: c.cta.plan, href: '/contact', external: false };
+}
+
+/** Price as shown on the site, e.g. "€850". */
+export const euro = (n: number) => `€${n.toLocaleString('nl-BE')}`;

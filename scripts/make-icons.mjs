@@ -12,12 +12,12 @@ const og = `<html><head><style>${css}
 .wm{position:absolute;right:-120px;top:50%;transform:translateY(-50%);width:900px;fill:#f1f0ea;opacity:.06}
 .top{display:flex;align-items:center;gap:20px;font:600 30px T;letter-spacing:.08em}
 .top svg{width:64px;fill:#f1f0ea}
-.words{font:600 84px/1 T;letter-spacing:-.02em;display:flex;gap:26px;align-items:center}
+.words{font:600 86px/.95 T;letter-spacing:-.025em}
 .words i{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:#8a8a85}
 .sub{font:400 26px I;color:#8a8a85}</style></head><body><div class="wrap">
 <svg class="wm" viewBox="0 0 555 320">${mark}</svg>
 <div class="top"><svg viewBox="0 0 555 320">${mark}</svg>NAITVISION</div>
-<div><div class="words">FOTO<i></i>VIDEO<i></i>CONTENT</div><p class="sub">Short-form content en beeld voor lokale ondernemers in Limburg.</p></div>
+<div><div class="words">ELKE MAAND 8 VIDEO'S<br>VOOR JE ZAAK.</div><p class="sub">Wij bedenken, filmen en monteren. Voor ondernemers in Limburg.</p></div>
 </div></body></html>`;
 
 const icon = (size, pad) => `<html><head><style>html,body{margin:0;background:transparent}

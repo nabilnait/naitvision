@@ -1,0 +1,26 @@
+---
+/** Terms. Not linked, not in the sitemap and noindex until `showTerms` is true in site.ts. */
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+const c = t('nl');
+const p = c.pages.terms;
+---
+<Base title={p.metaTitle} description={p.metaDescription} noindex={!c.showTerms}>
+  <article class="legal container">
+    <h1 class="legal__title t-display">{p.title}</h1>
+    <p class="t-lead legal__intro">{p.intro}</p>
+    {p.sections.map((s) => (
+      <section class="legal__section">
+        <h2>{s.h}</h2>
+        {s.p.map((para) => <p>{para}</p>)}
+      </section>
+    ))}
+  </article>
+</Base>
+<style>
+  .legal { padding-top: calc(160px + env(safe-area-inset-top, 0px)); padding-bottom: var(--section-pad); }
+  .legal__title { font-size: clamp(3rem, 9vw, 7rem); letter-spacing: -0.03em; }
+  .legal__intro { margin-top: var(--space-5); }
+  .legal__section { max-width: var(--measure-body); margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); display: grid; gap: var(--space-3); }
+  .legal__section h2 { font-weight: 500; font-size: var(--fs-step); line-height: 1.2; letter-spacing: -0.01em; }
+</style>

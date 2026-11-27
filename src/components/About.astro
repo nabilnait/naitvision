@@ -1,0 +1,16 @@
+---
+/** "Twee broers. Één blik." – text only. */
+import SectionHead from './SectionHead.astro';
+import { t, type Lang } from '../i18n';
+interface Props { lang?: Lang }
+const s = t(Astro.props.lang).about;
+---
+<section class="section about" id={s.id} aria-labelledby={`${s.id}-title`}>
+  <div class="container">
+    <SectionHead title={s.title} lead={s.text} id={`${s.id}-title`} />
+  </div>
+</section>
+<style>
+  .about :global(.head) { align-items: start; border-bottom: 0; padding-bottom: 0; }
+  .about :global(.head__lead) { max-width: 52ch; }
+</style>

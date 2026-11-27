@@ -1,21 +1,23 @@
 ---
 import Mark from './Mark.astro';
 import Icon from './Icon.astro';
-import { t, isRealHref, showDetail, type Lang } from '../i18n';
+import { t, isRealHref, showDetail, spotsLabel, type Lang } from '../i18n';
 interface Props {
   lang?: Lang;
-  /** A = 'watermark' (default), B = 'video'. Overrides the value in site.ts. */
+  /** A = 'watermark', B = 'video'. Overrides the value in site.ts. */
   variant?: 'watermark' | 'video';
 }
 const c = t(Astro.props.lang);
 const h = c.hero;
 const variant = Astro.props.variant ?? h.variant;
 const socials = c.socials.filter((s) => showDetail(s.href));
+const spots = spotsLabel(c);
+const titleWords = h.title.split(' ');
 ---
 <section class:list={['hero', `hero--${variant}`, socials.length > 0 && 'hero--socials']} aria-labelledby="hero-title">
   {variant === 'video' && h.showreel.length > 0 && (
     <div class="hero__video" aria-hidden="true" style={`--clips:${Math.min(h.showreel.length, 3)}`}>
-      {h.showreel.slice(0, 3).map((m, i) => m.media && (
+      {h.showreel.slice(0, 3).map((m) => m.media && (
         <video class="hero__clip" muted loop playsinline preload="none" poster={`${m.media}.webp`} data-play="inview" data-ambient disablepictureinpicture tabindex="-1">
           {m.webm && <source src={`${m.media}.webm`} type="video/webm" />}
           <source src={`${m.media}.mp4`} type="video/mp4" />
@@ -26,29 +28,20 @@ const socials = c.socials.filter((s) => showDetail(s.href));
   <Mark class="hero__watermark" />
 
   <div class="hero__content container">
-    {h.words.length === 3 ? (
-      /* three words: the middle one sits exactly in the centre, whatever the widths of the outer two */
-      <p class="hero__words hero__words--three" aria-hidden="true">
-        <span class="hero__side hero__side--left"><span class="hero__word"><span>{h.words[0]}</span></span><span class="hero__dot" /></span>
-        <span class="hero__word hero__word--mid"><span>{h.words[1]}</span></span>
-        <span class="hero__side hero__side--right"><span class="hero__dot" /><span class="hero__word"><span>{h.words[2]}</span></span></span>
-      </p>
-    ) : (
-      <p class="hero__words" aria-hidden="true">
-        {h.words.map((w, i) => (
-          <>
-            {i > 0 && <span class="hero__dot" />}
-            <span class="hero__word"><span>{w}</span></span>
-          </>
-        ))}
-      </p>
-    )}
-    <h1 id="hero-title" class="hero__h1"><span class="sr-only">{h.words.join(', ')}. </span>{h.h1}</h1>
+    {spots && <p class="hero__spots t-label"><span class="hero__spots-dot" aria-hidden="true"></span>{spots}</p>}
+    <p class="hero__title">
+      {titleWords.map((w) => <span class="hero__w">{w} </span>)}
+    </p>
+    <h1 id="hero-title" class="hero__h1">{h.h1}</h1>
+    <div class="hero__actions">
+      <a class="btn btn--solid hero__primary" href={h.primary.href}>{h.primary.label}</a>
+      <a class="hero__link" href={h.secondary.href}>{h.secondary.label} <Icon name="arrowRight" size={16} /></a>
+    </div>
   </div>
 
-  <a class="hero__scroll" href="#aanbod">
+  <a class="hero__scroll" href={`#${c.intro.id}`} aria-label={h.scroll}>
     <span class="hero__mouse" aria-hidden="true"><span></span></span>
-    <span class="t-label">{h.scroll}</span>
+    <span class="t-label" aria-hidden="true">{h.scroll}</span>
   </a>
 
   {socials.length > 0 && (
@@ -77,25 +70,27 @@ const socials = c.socials.filter((s) => showDetail(s.href));
   }
   .hero__video { position: absolute; inset: 0; z-index: -2; display: grid; grid-template-columns: repeat(var(--clips), minmax(0, 1fr)); opacity: var(--opacity-hero-video); background: var(--bg); }
   .hero__clip { width: 100%; height: 100%; object-fit: cover; }
-  .hero--video::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(10, 10, 10, .55), rgba(10, 10, 10, 0) 25%, rgba(10, 10, 10, 0) 70%, var(--bg)); }
-  @media (max-width: 760px) {
-    .hero__video { grid-template-columns: 1fr; }
-    .hero__clip:not(:first-child) { display: none; }
-  }
+  .hero--video::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(10, 10, 10, .55), rgba(10, 10, 10, .15) 25%, rgba(10, 10, 10, .15) 65%, var(--bg)); }
 
-  .hero__content { display: grid; gap: var(--space-7); justify-items: center; text-align: center; }
-  .hero__words {
-    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
-    font-family: var(--font-display); font-weight: 600; font-size: var(--fs-hero); line-height: 1; letter-spacing: -0.01em; text-transform: uppercase;
+  .hero__content { display: grid; justify-items: center; text-align: center; gap: var(--space-6); }
+  .hero__spots { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: rgba(10, 10, 10, .45); }
+  .hero__spots-dot { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--text); }
+  .hero__title {
+    max-width: 15ch; margin: 0;
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(2.375rem, 6.4vw, 6.25rem); line-height: .95; letter-spacing: -0.025em; text-transform: uppercase; text-wrap: balance;
   }
-  .hero__words--three { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .hero__side { display: flex; align-items: center; gap: var(--space-5); min-width: 0; }
-  .hero__side--left .hero__dot { margin-right: 0; }
-  .hero__side .hero__dot { max-width: none; }
-  .hero__word { display: block; overflow: hidden; padding-bottom: .08em; flex: none; }
-  .hero__word > span { display: block; }
-  .hero__dot { flex: 1; height: 1px; background: var(--line-strong); max-width: 22vw; }
-  .hero__h1 { max-width: 34ch; font-family: var(--font-body); font-weight: 400; font-size: var(--fs-lead); line-height: 1.6; color: var(--text); text-wrap: balance; }
+  .hero__w { display: inline-block; white-space: pre; }
+  .hero__h1 { max-width: 40ch; font-family: var(--font-body); font-weight: 400; font-size: var(--fs-lead); line-height: 1.6; color: var(--text); text-wrap: balance; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4) var(--space-6); }
+  .hero__primary { min-height: 52px; padding-inline: var(--space-6); }
+  .hero__link {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px;
+    color: var(--text); text-decoration: none;
+    font-family: var(--font-condensed); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .hero__link :global(svg) { transition: transform .4s var(--ease); }
+  .hero__link:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .hero__link:hover :global(svg) { transform: translateX(4px); }
 
   .hero__scroll {
     position: absolute; left: 50%; bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -111,30 +106,28 @@ const socials = c.socials.filter((s) => showDetail(s.href));
   a.hero__social:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
   .hero__social.is-todo { border-style: dashed; color: var(--muted); }
 
-  @media (min-width: 901px) { .hero--socials .hero__words { padding-inline: calc(44px + var(--space-6)); } }
-  @media (max-width: 900px) {
-    .hero__socials { display: none; }
-  }
+  @media (min-width: 901px) { .hero--socials .hero__content { padding-inline: calc(44px + var(--space-7)); } }
+  @media (max-width: 900px) { .hero__socials { display: none; } }
   @media (max-width: 640px) {
-    .hero__words { flex-direction: column; gap: var(--space-2); font-size: clamp(2.5rem, 13vw, 3.5rem); }
-    .hero__words--three { display: flex; }
-    .hero__side { display: contents; }
-    .hero__dot { display: none; }
-    .hero__content { gap: var(--space-6); }
+    .hero { padding-block: calc(96px + env(safe-area-inset-top, 0px)) 112px; }
+    .hero__content { gap: var(--space-5); }
+    .hero__title { font-size: clamp(2.25rem, 10.4vw, 3rem); }
+    .hero__h1 { font-size: 1rem; }
   }
+  @media (max-height: 720px) { .hero__scroll { display: none; } .hero { padding-bottom: var(--space-8); } }
   @media (prefers-reduced-motion: reduce) { .hero__mouse span { animation: none; } }
-  :global(html.js:not(.reduced)) .hero__word > span { transform: translateY(105%); }
   :global(html.js:not(.reduced)) .hero__scroll { opacity: 0; }
 </style>
 
 <script>
   import { gsap, reduced } from '../scripts/motion';
   if (!reduced) {
-    const tl = gsap.timeline({ delay: 0.15 });
-    tl.fromTo('.hero__word > span', { y: 0, yPercent: 105 }, { y: 0, yPercent: 0, duration: 1, stagger: 0.12 })
-      .fromTo('.hero__dot', { scaleX: 0 }, { scaleX: 1, duration: 0.9, stagger: 0.12 }, '<0.2')
-      .fromTo('.hero__h1', { y: 12 }, { y: 0, duration: 0.8 }, 0.2)
-      .fromTo('.hero__scroll', { opacity: 0 }, { opacity: 1, duration: 0.8 }, '-=0.4')
+    // The title is visible from the first frame (no opacity change), so it counts for LCP straight away.
+    const tl = gsap.timeline({ delay: 0.1 });
+    tl.fromTo('.hero__w', { y: 18 }, { y: 0, duration: 0.9, stagger: 0.05 })
+      .fromTo('.hero__h1', { y: 12 }, { y: 0, duration: 0.8 }, 0.15)
+      .fromTo('.hero__actions', { y: 12 }, { y: 0, duration: 0.8 }, 0.25)
+      .fromTo('.hero__scroll', { opacity: 0 }, { opacity: 1, duration: 0.8 }, 0.6)
       .fromTo('.hero__watermark', { scale: 1.08, opacity: 0 }, { scale: 1, opacity: 0.06, duration: 1.6, ease: 'power2.out' }, 0);
   }
 </script>

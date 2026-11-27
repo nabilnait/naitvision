@@ -1,6 +1,7 @@
 /**
- * Contact form handler: POST /api/contact
- * Verifies Cloudflare Turnstile on the server, then sends the message by e-mail through Resend.
+ * Form handler: POST /api/contact
+ * Types: "contact" (contact page), "wachtlijst" (contact page with ?type=wachtlijst), "contentscan" (home page).
+ * Every type: honeypot + Turnstile verified on the server, then one e-mail through Resend.
  * Used by the Worker entry (worker/index.ts). functions/api/contact.ts reuses it on Pages.
  *
  * Environment variables (Worker > Settings > Variables and Secrets):
@@ -22,6 +23,13 @@ const json = (data: unknown, status = 200, headers: Record<string, string> = {})
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Belgian (04xx) or Dutch (06) mobile number, with or without country code. */
+const PHONE = /^(?:(?:\+|00)32|0)4\d{8}$|^(?:(?:\+|00)31|0)6\d{8}$/;
+const isPhone = (v: string) => PHONE.test(v.replace(/[\s.\-()/]/g, ''));
+
+type FormType = 'contact' | 'wachtlijst' | 'contentscan';
+const TYPES: FormType[] = ['contact', 'wachtlijst', 'contentscan'];
 
 export async function handleContact(request: Request, env: ContactEnv): Promise<Response> {
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, { Allow: 'POST' });
@@ -45,17 +53,23 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   // honeypot: bots fill the hidden "website" field
   if (str(body.website)) return json({ ok: true });
 
+  const type: FormType = TYPES.includes(body.type as FormType) ? (body.type as FormType) : 'contact';
   const name = str(body.name, 200);
   const company = str(body.company, 200);
   const email = str(body.email, 320);
   const phone = str(body.phone, 60);
   const message = str(body.message, 5000);
   const needs = Array.isArray(body.needs) ? body.needs.map((n) => str(n, 80)).filter(Boolean).slice(0, 10) : [];
+  const handle = str(body.handle, 120);
+  const contact = str(body.contact, 320);
   const token = str(body.token, 4000);
 
-  if (!name || !company || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    return json({ ok: false, error: 'invalid' }, 400);
-  }
+  // required fields per type
+  const valid =
+    type === 'contentscan'
+      ? !!name && !!company && !!handle && (EMAIL.test(contact) || isPhone(contact))
+      : !!name && !!company && !!message && EMAIL.test(email);
+  if (!valid) return json({ ok: false, error: 'invalid' }, 400);
 
   // Turnstile, verified server-side
   if (!token) return json({ ok: false, error: 'turnstile' }, 400);
@@ -70,20 +84,28 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
     return json({ ok: false, error: 'turnstile' }, 400);
   }
 
-  const rows: [string, string][] = [
-    ['Naam', name],
-    ['Bedrijf', company],
-    ['E-mail', email],
-    ['Telefoon', phone || '-'],
-    ['Waarvoor', needs.join(', ') || '-'],
-  ];
+  let rows: [string, string][];
+  let subject: string;
+  let intro: string;
+  let replyTo: string | undefined;
+  if (type === 'contentscan') {
+    rows = [['Naam', name], ['Bedrijf', company], ['Instagram / TikTok', handle], ['E-mail of gsm', contact]];
+    subject = `Contentscan: ${company}`;
+    intro = 'Nieuwe aanvraag voor een contentscan';
+    replyTo = EMAIL.test(contact) ? contact : undefined;
+  } else {
+    rows = [['Naam', name], ['Bedrijf', company], ['E-mail', email], ['Telefoon', phone || '-'], ['Waarvoor', needs.join(', ') || '-']];
+    subject = `${type === 'wachtlijst' ? 'Wachtlijst' : 'Contact'}: ${name} (${company})`;
+    intro = type === 'wachtlijst' ? 'Nieuwe inschrijving op de wachtlijst' : 'Nieuwe aanvraag via de website';
+    replyTo = email;
+  }
   const html = `
-    <h2 style="font-family:sans-serif">Nieuwe aanvraag via de website</h2>
+    <h2 style="font-family:sans-serif">${esc(intro)}</h2>
     <table style="font-family:sans-serif;border-collapse:collapse">
       ${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#666">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join('')}
     </table>
-    <p style="font-family:sans-serif;white-space:pre-wrap;margin-top:16px">${esc(message)}</p>`;
-  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${message}`;
+    ${message ? `<p style="font-family:sans-serif;white-space:pre-wrap;margin-top:16px">${esc(message)}</p>` : ''}`;
+  const text = `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}${message ? `\n\n${message}` : ''}`;
 
   const send = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -91,8 +113,8 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
     body: JSON.stringify({
       from: env.CONTACT_FROM,
       to: [env.CONTACT_TO],
-      reply_to: email,
-      subject: `Aanvraag van ${name} (${company})`,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
       html,
       text,
     }),

@@ -4,9 +4,12 @@
  * fainter and less complete, the bottom one full and sharp. A quiet nod to chess.
  */
 import Icon from './Icon.astro';
-import { t, type Lang } from '../i18n';
+import { t, spotsLabel, planCta, whatsappHref, type Lang } from '../i18n';
 interface Props { lang?: Lang }
-const s = t(Astro.props.lang).finalCta;
+const c = t(Astro.props.lang);
+const s = c.finalCta;
+const line = spotsLabel(c) ?? s.line;
+const cta = planCta(c);
 const chars = Array.from(s.trail);
 const ROWS = 5;
 ---
@@ -24,8 +27,11 @@ const ROWS = 5;
         })}
       </div>
       <div class="final__row2">
-        <p class="final__line">{s.line}</p>
-        <a class="btn btn--solid final__btn" href={s.button.href}>{s.button.label} <Icon name="arrow" size={16} /></a>
+        <p class="final__line">{line}</p>
+        <div class="final__actions">
+          <a class="btn btn--solid final__btn" href={cta.href} target={cta.external ? '_blank' : undefined} rel={cta.external ? 'noopener' : undefined}>{cta.label} <Icon name="arrow" size={16} /></a>
+          {c.whatsapp && <a class="btn final__btn" href={whatsappHref(c.whatsapp, c.business.whatsappMessage)} target="_blank" rel="noopener"><Icon name="whatsapp" size={16} /> {c.cta.whatsapp}</a>}
+        </div>
       </div>
     </div>
   </div>
@@ -42,6 +48,7 @@ const ROWS = 5;
   .final__row[data-row='3'] { opacity: .55; filter: blur(.5px); }
   .final__ch { display: inline-block; }
   .final__row2 { display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); flex-wrap: wrap; padding-top: var(--space-6); border-top: 1px solid var(--line); }
+  .final__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .final__line { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-display-sm); line-height: 1.1; text-transform: uppercase; }
   :global(html.reduced) .final { height: auto; }
   :global(html.reduced) .final__sticky { position: static; height: auto; padding-block: var(--section-pad); }

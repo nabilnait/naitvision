@@ -1,10 +1,12 @@
 ---
 import Mark from './Mark.astro';
 import Icon from './Icon.astro';
-import { t, isRealHref, type Lang } from '../i18n';
+import { t, isRealHref, planCta, type Lang } from '../i18n';
 interface Props { lang?: Lang }
 const c = t(Astro.props.lang);
 const socials = c.socials.filter((s) => isRealHref(s.href));
+const cta = planCta(c);
+const ext = cta.external ? { target: '_blank', rel: 'noopener' } : {};
 ---
 <header class="site-header" data-header>
   <div class="site-header__inner container">
@@ -17,7 +19,7 @@ const socials = c.socials.filter((s) => isRealHref(s.href));
       <ul class="nav__list" role="list">
         {c.nav.map((n) => <li><a class="t-label nav__link" href={n.href}>{n.label}</a></li>)}
       </ul>
-      <a class="btn nav__cta" href={c.headerCta.href}>{c.headerCta.label}</a>
+      <a class="btn nav__cta" href={cta.href} {...ext}>{cta.label}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
         <span class="sr-only">{c.ui.menuOpen}</span>
         <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span></span>
@@ -37,7 +39,7 @@ const socials = c.socials.filter((s) => isRealHref(s.href));
   <nav class="mobile-menu__nav container" aria-label={c.ui.mainNav}>
     <ul role="list">
       {c.nav.map((n) => <li><a class="mobile-menu__link" href={n.href} data-menu-link>{n.label}</a></li>)}
-      <li><a class="mobile-menu__link" href={c.headerCta.href} data-menu-link>{c.headerCta.label}</a></li>
+      <li><a class="mobile-menu__link" href={cta.href} {...ext} data-menu-link>{cta.label}</a></li>
     </ul>
   </nav>
   {socials.length > 0 && (

@@ -21,17 +21,45 @@ export type Media = {
   slotLabel?: string;
 };
 
+/**
+ * The monthly package. Change price, minimum or capacity here: the package card, the FAQ,
+ * the terms page and the structured data all use these values.
+ */
+const offer = {
+  name: 'Het Limburgse Ondernemers Videosysteem',
+  /** euro per month */
+  price: 850,
+  priceNote: 'excl. btw',
+  minMonths: 3,
+  maxClients: 3,
+  /** 0–3 free places. null = no label. 0 = "Volzet" and every "Plan een gesprek" becomes "Zet je op de wachtlijst". */
+  spotsLeft: null as number | null,
+};
+const email = 'info@naitvision.be';
+/** International format, digits only, e.g. '32470123456'. null = no WhatsApp buttons. */
+const whatsapp: string | null = '32485103930';
+const euro = (n: number) => `€${n.toLocaleString('nl-BE')}`;
+
 const nl = {
   lang: 'nl-BE',
+
+  offer,
+  /** Booking link (e.g. Cal.com). null = "Plan een gesprek" goes to /contact. */
+  bookingUrl: null as string | null,
+  whatsapp,
+  email,
+  /** Set to true once /voorwaarden is legally checked: it then gets linked, indexed and listed in the sitemap. */
+  showTerms: false,
+
   locale: 'nl_BE',
 
   meta: {
     siteName: 'Naitvision',
     domain: '[INVULLEN: domein, bv. naitvision.be]',
     titleSuffix: ' · Naitvision',
-    defaultTitle: 'Naitvision · Content, foto en video in Limburg',
+    defaultTitle: "Naitvision · Elke maand 8 video's voor je zaak",
     defaultDescription:
-      'Short-form content, fotografie en video voor lokale ondernemers in Limburg. Eén vaste shootdag per maand, content klaar om te posten.',
+      "Elke maand 8 verticale video's voor je zaak. Wij bedenken, filmen en monteren, jij staat ongeveer een uur voor de camera. Voor ondernemers in Limburg.",
     ogImage: '/og.png',
   },
 
@@ -39,11 +67,11 @@ const nl = {
     name: 'Naitvision',
     founded: '2022',
     region: 'Limburg, België',
-    email: 'info@naitvision.be',
+    email,
     /** Leave empty to hide. Format as you want it shown, e.g. '+32 470 12 34 56'. */
     phone: '',
-    /** Leave empty to hide. International format without + or spaces, e.g. 32470123456. */
-    whatsapp: '32485103930',
+    /** Set at the top of this file (`whatsapp`). */
+    whatsapp: whatsapp ?? '',
     /** How the WhatsApp number is shown on the page. */
     whatsappDisplay: '+32 485 10 39 30',
     /** Text that is already filled in when someone opens WhatsApp from the site. */
@@ -69,11 +97,20 @@ const nl = {
   },
 
   nav: [
-    { label: 'Diensten', href: '/#diensten' },
+    { label: 'Het pakket', href: '/#pakket' },
     { label: 'Aanpak', href: '/#aanpak' },
     { label: 'Contact', href: '/contact' },
   ],
-  headerCta: { label: 'Plan een gesprek', href: '/contact' },
+  /** Labels for the booking buttons. Where they lead follows `bookingUrl` and `offer.spotsLeft`. */
+  cta: {
+    plan: 'Plan een gesprek',
+    waitlist: 'Zet je op de wachtlijst',
+    whatsapp: 'WhatsApp ons',
+    spotsFull: 'Volzet',
+    spotsOne: 'Nog 1 plaats vrij',
+    /** {n} and {max} are filled in */
+    spotsMany: 'Nog {n} van {max} plaatsen vrij',
+  },
 
   /** Which channels? Remove the ones you do not use. */
   socials: [
@@ -91,8 +128,10 @@ const nl = {
       { media: '/media/reel-stadion', alt: '' },
       { media: '/media/reel-wellness', alt: '' },
     ] as Media[],
-    words: ['Foto', 'Video', 'Content'],
-    h1: 'Short-form content en beeld voor lokale ondernemers in Limburg.',
+    title: "Elke maand 8 video's voor je zaak.",
+    h1: 'Jij staat ongeveer een uur voor de camera. Wij bedenken, filmen en monteren. Voor lokale ondernemers in Limburg.',
+    primary: { label: 'Gratis contentscan', href: '#contentscan' },
+    secondary: { label: 'Bekijk het pakket', href: '#pakket' },
     scroll: 'Scroll',
   },
 
@@ -102,88 +141,129 @@ const nl = {
   },
 
   intro: {
-    id: 'aanbod',
-    title: ['Zichtbaar', 'blijven'],
-    lead: 'Je zaak draait. Je socials niet altijd. Wij komen één dag per maand langs, filmen en fotograferen, en leveren content af die klaar is om te posten. Jij focust op je zaak.',
-    /** 6–8 reels, 9:16. `label` is the client/project shown under the centre card. */
+    id: 'waarom',
+    title: ['Je weet dat', 'je moet posten.'],
+    lead: 'Maar je hebt geen tijd, geen ideeën, en filmen voelt ongemakkelijk. Dus blijft je account stil. Dat lossen wij op: wij komen één keer per maand langs en jij krijgt video\'s die klaar zijn om te posten.',
+    /** 9:16 reels. `label` = sector · plaats, shown under the centre card. Empty = no label. */
     reels: [
-      { media: '/media/reel-barber', alt: 'Reel in een barbershop', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-wellness', alt: 'Reel van een wellnessavond', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-markt', alt: 'Reel op de markt met een ondernemer', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-voetbalkamp', alt: 'Reel van een jeugdvoetbalkamp', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-autodealer', alt: 'Reel bij een autodealer', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-presentatie', alt: 'Reel met een presentatrice aan een desk', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-physio-vr', alt: 'Reel van een kinesitherapiepraktijk met VR-bril', label: '[INVULLEN: klant / project]' },
-      { media: '/media/reel-gym', alt: 'Reel in een sportschool', label: '[INVULLEN: klant / project]' },
+      { media: '/media/reel-barber', alt: 'Reel in een barbershop', label: '' },
+      { media: '/media/reel-wellness', alt: 'Reel van een wellnessavond', label: 'Wellness · Dilsen' },
+      { media: '/media/reel-markt', alt: 'Reel op de markt met een ondernemer', label: '' },
+      { media: '/media/reel-voetbalkamp', alt: 'Reel van een jeugdvoetbalkamp', label: '' },
+      { media: '/media/reel-autodealer', alt: 'Reel bij een autodealer', label: '' },
+      { media: '/media/reel-presentatie', alt: 'Reel met een presentatrice aan een desk', label: '' },
+      { media: '/media/reel-physio-vr', alt: 'Reel van een kinesitherapiepraktijk met VR-bril', label: '' },
+      { media: '/media/reel-gym', alt: 'Reel in een sportschool', label: '' },
     ],
   },
 
-  clients: {
-    label: 'Wij werkten voor',
-    /** Only direct clients who gave permission. Optional `logo`: path to a monochrome SVG in /public/clients. */
-    items: [] as { name: string; logo?: string }[],
-    placeholder: '[INVULLEN: klantnaam]',
+  /** The package section (#pakket). Price, minimum and capacity come from `offer` above. */
+  pakket: {
+    id: 'pakket',
+    title: ['Één systeem.', 'Geen gedoe.'],
+    perMonth: '/maand',
+    includes: [
+      'Contentplan en scripts, klaar om af te lezen',
+      '1 shootdag bij jou, ongeveer een uur voor de camera',
+      "8 afgewerkte verticale video's (Reels, TikTok, Shorts)",
+      'Postkalender met captions',
+      'Profielcheck bij de start',
+      'Maandrapport van 1 pagina',
+    ],
+    guarantee: 'Niet tevreden over de eerste maand? Dan krijg je je geld terug.',
+    /** {min} and {max} are filled in */
+    conditions: 'Minimum {min} maanden. Maximaal {max} bedrijven tegelijk.',
+    termsLink: 'Voorwaarden',
   },
 
   impact: {
-    id: 'impact',
-    title: ['Beeld dat', 'werkt'],
-    lead: 'Goed beeld valt op in een tijdlijn vol ruis. Wij maken content die past bij je zaak en die mensen tegenhoudt tijdens het scrollen.',
-    /** `value` is shown big. Use `count` for the count-up (number), `suffix` for e.g. 'M+'. */
+    id: 'resultaten',
+    title: ['Beeld dat', 'werkt.'],
+    lead: '',
+    /** `value` is shown big; empty value = stat hidden. `count` + `suffix` drive the count-up. */
     stats: [
-      { value: '[INVULLEN: 120M+]', count: undefined as number | undefined, suffix: '', label: 'Views voor klanten' },
-      { value: '[INVULLEN: aantal]', count: undefined as number | undefined, suffix: '', label: 'Projecten' },
-      { value: '2022', count: 2022, suffix: '', label: 'Opgericht' },
+      { value: '120M+', count: 120 as number | undefined, suffix: 'M+', label: 'Views voor klanten', labelAbove: true },
+      { value: '', count: undefined as number | undefined, suffix: '', label: 'Projecten', labelAbove: true },
+      { value: '2022', count: 2022 as number | undefined, suffix: '', label: 'Sinds', labelAbove: true },
     ],
-    media: [
-      { alt: 'Video 16:9', slotLabel: 'Video 16:9' },
-      { alt: 'Video 16:9', slotLabel: 'Video 16:9' },
-      { alt: 'Video 16:9', slotLabel: 'Video 16:9' },
-    ] as Media[],
+    /** Short examples: sector big, result small. */
+    examples: [
+      { title: 'Wellness, Dilsen', result: '1 reel, 120k views' },
+      { title: 'Jeugdvoetbalkamp', result: '10 reels, 5M+ views in 3 dagen' },
+      { title: 'Feestzaal, Antwerpen', result: 'Foto en video bij de opening' },
+    ],
+    /** Optional 16:9 clips under the examples. Empty = no row. */
+    media: [] as Media[],
   },
 
   process: {
     id: 'aanpak',
-    title: ['Onze', 'aanpak'],
-    lead: 'Geen ingewikkelde trajecten. Vier stappen, en daarna een vast ritme.',
+    title: ['Zo werkt het'],
+    lead: '',
     steps: [
-      { title: 'Kennismaking', text: 'We leren je zaak kennen en bekijken wat je nu doet op socials.' },
-      { title: 'Plan', text: "We stellen samen een contentplan op: welke video's, welke boodschap, welk ritme." },
-      { title: 'Shootdag', text: 'Eén vaste dag per maand filmen en fotograferen we bij jou ter plaatse.' },
-      { title: 'Oplevering', text: "Je krijgt afgewerkte video's en foto's, klaar om te posten." },
+      { title: 'Gesprek', text: '15 minuten. We bekijken je zaak en je socials.' },
+      { title: 'Scripts', text: "Wij schrijven de video's. Jij keurt ze goed." },
+      { title: 'Shootdag', text: 'We filmen bij jou. Jij staat ongeveer een uur voor de camera.' },
+      { title: 'Oplevering', text: "8 video's, klaar om te posten." },
     ],
   },
 
+  /** Free content scan (#contentscan). Sent to /api/contact with type "contentscan". */
+  contentscan: {
+    id: 'contentscan',
+    title: ['Weet je niet', 'waar te beginnen?'],
+    lead: 'Stuur ons je Instagram of TikTok. Je krijgt binnen een paar dagen 3 video-ideeën op maat van jouw zaak. Gratis.',
+    fields: {
+      name: 'Naam',
+      company: 'Bedrijf',
+      handle: 'Instagram of TikTok',
+      handlePlaceholder: '@jouwzaak',
+      contact: 'E-mail of gsm',
+      contactPlaceholder: 'jij@zaak.be',
+    },
+    submit: 'Vraag je contentscan aan',
+    success: 'Bedankt. We bekijken je account en sturen je 3 video-ideeën.',
+  },
+
   services: {
-    id: 'diensten',
-    title: ['Wat we', 'maken'],
-    lead: 'Maandelijkse content is de kern. Daarrond doen we alles wat je zaak in beeld brengt.',
+    id: 'ook-mogelijk',
+    title: ['Ook mogelijk'],
+    lead: "Liever een losse opdracht? We doen ook fotografie, bedrijfsvideo's en aftermovies, 360° virtuele tours en livestreams.",
     items: [
-      { icon: 'smartphone', title: 'Short-form content', text: 'Maandelijkse Reels, TikToks en Shorts, gefilmd op één vaste shootdag.', wide: true },
-      { icon: 'camera', title: 'Fotografie', text: 'Zaak, team, producten, events.' },
-      { icon: 'film', title: 'Video & aftermovies', text: "Bedrijfsvideo's, openingen, events." },
-      { icon: 'rotate3d', title: '360° virtuele tours', text: 'Matterport-tour van je zaak of showroom, te integreren op je site.' },
-      { icon: 'radio', title: 'Livestreams', text: 'Events en benefieten live in beeld.' },
+      { icon: 'camera', title: 'Fotografie' },
+      { icon: 'video', title: 'Bedrijfsvideo' },
+      { icon: 'clapperboard', title: 'Aftermovie' },
+      { icon: 'rotate3d', title: '360° tour' },
+      { icon: 'radio', title: 'Livestream' },
     ],
+  },
+
+  about: {
+    id: 'over-ons',
+    title: ['Twee broers.', 'Één blik.'],
+    text: `Naitvision is een productiehuis uit Limburg, opgericht in 2022 door twee broers. Wij doen alles zelf: van het plan tot de opname en de montage. Je werkt rechtstreeks met de mensen die je content maken, zonder tussenpersonen of doorgeefluik. We werken met maximaal ${offer.maxClients} bedrijven tegelijk, zodat elk bedrijf onze volle aandacht krijgt.`,
   },
 
   faq: {
     id: 'faq',
     title: ['Vaak', 'gevraagd'],
     items: [
-      { q: 'Wat kost het?', a: 'Elk pakket is op maat. Na het eerste gesprek krijg je een vaste prijs.' },
-      { q: 'Moet ik zelf iets voorbereiden?', a: 'Weinig. Wat we filmen leggen we vooraf samen vast in het contentplan. Op de shootdag vragen we alleen dat je zaak er klaar voor is en dat wie in beeld komt even tijd heeft.' },
-      { q: 'Hoe vaak komen jullie filmen?', a: 'Eén vaste shootdag per maand, bij jou ter plaatse. We plannen die dag samen in, zodat hij past in jouw agenda.' },
-      { q: 'Wie is eigenaar van de beelden?', a: 'Je mag alle afgewerkte video\'s en foto\'s vrij gebruiken voor je eigen zaak: op je socials, je website en in advertenties. De afspraken daarover staan zwart op wit in je offerte.' },
-      { q: 'Werken jullie ook buiten Limburg?', a: 'Ja. We werken het vaakst in Limburg. Verplaatsingen buiten Limburg bespreken we vooraf.' },
-      { q: 'Kan ik ook één losse opdracht boeken?', a: 'Ja. Maandelijkse content is onze kern, maar je kan ons ook voor één opdracht boeken: een fotoshoot, een aftermovie, een 360° tour of een livestream.' },
+      { q: 'Wat kost het?', a: `${euro(offer.price)} per maand ${offer.priceNote}, minimum ${offer.minMonths} maanden. Ben je niet tevreden over de eerste maand, dan krijg je je geld terug.` },
+      { q: 'Moet ik zelf iets voorbereiden?', a: 'Nee. Wij schrijven de scripts, jij keurt ze goed. Op de shootdag sta je ongeveer een uur voor de camera. Je mag de tekst in je eigen woorden zeggen.' },
+      { q: 'Ik sta niet graag voor de camera.', a: "Dat hoeft niet altijd. Een deel van de video's werkt zonder gezicht: je zaak, je product, je team aan het werk. En wie wel voor de camera staat, helpen we met korte, eenvoudige teksten." },
+      { q: 'Hoe vaak komen jullie filmen?', a: 'Eén keer per maand, op een vaste dag die we samen kiezen.' },
+      { q: "Posten jullie de video's ook?", a: "Je post ze zelf. Je krijgt een postkalender met datum en caption per video, zodat het maar een paar minuten werk is." },
+      { q: 'Wie is eigenaar van de beelden?', a: "Je mag alle opgeleverde video's onbeperkt gebruiken. Wij tonen ze soms in ons portfolio, tenzij je dat liever niet hebt." },
+      { q: 'Hoe lang zit ik vast?', a: `Minimum ${offer.minMonths} maanden. Daarna kun je maandelijks opzeggen, met 1 maand opzegtermijn. En ben je niet tevreden over de eerste maand, dan krijg je je geld terug.` },
+      { q: 'Werken jullie ook buiten Limburg?', a: 'We werken vooral in Limburg. Verder kan, met een verplaatsingskost.' },
+      { q: 'Kan ik ook één losse opdracht boeken?', a: "Ja. Fotografie, bedrijfsvideo's, aftermovies, 360° tours en livestreams boek je per opdracht." },
     ],
   },
 
   finalCta: {
     trail: 'Jouw zet.',
+    /** Shown when `offer.spotsLeft` is null; otherwise the places label is shown. */
     line: 'Laten we iets sterks maken.',
-    button: { label: 'Neem contact op', href: '/contact' },
   },
 
   footer: {
@@ -193,10 +273,12 @@ const nl = {
     sitemapTitle: 'Sitemap',
     whatsappLabel: 'WhatsApp',
     privacy: { label: 'Privacy', href: '/privacy' },
+    terms: { label: 'Voorwaarden', href: '/voorwaarden' },
     sitemap: [
       { label: 'Home', href: '/' },
-      { label: 'Diensten', href: '/#diensten' },
+      { label: 'Het pakket', href: '/#pakket' },
       { label: 'Aanpak', href: '/#aanpak' },
+      { label: 'Contentscan', href: '/#contentscan' },
       { label: 'Contact', href: '/contact' },
     ],
     vatLabel: 'BTW',
@@ -205,6 +287,8 @@ const nl = {
   pages: {
     contact: {
       title: 'Vertel ons wat je nodig hebt',
+      /** Shown instead of the title when the page is opened with ?type=wachtlijst */
+      waitlistTitle: 'Zet je op de wachtlijst',
       metaTitle: 'Contact',
       metaDescription: 'Plan een gesprek met Naitvision. Vertel ons wat je nodig hebt; we nemen zelf contact met je op.',
       intro: 'Een paar zinnen volstaan. We nemen zelf contact met je op.',
@@ -217,7 +301,8 @@ const nl = {
         message: 'Bericht',
         messagePlaceholder: 'Wat doet je zaak, en wat wil je in beeld brengen?',
       },
-      needs: ['Maandelijkse content', 'Foto', 'Video of aftermovie', '360° tour', 'Livestream', 'Iets anders'],
+      /** The first one is selected by default. */
+      needs: ['Het maandpakket', 'Losse opdracht', 'Iets anders'],
       submit: 'Verstuur',
       sending: 'Bezig met versturen',
       success: 'Bedankt. Je bericht is verstuurd en we nemen contact met je op.',
@@ -225,6 +310,7 @@ const nl = {
       errors: {
         required: 'Vul dit veld in.',
         email: 'Dit e-mailadres klopt niet. Controleer of er een @ en een domein in staan.',
+        contact: 'Vul een geldig e-mailadres of gsm-nummer in.',
         turnstile: 'De spamcontrole is niet gelukt. Vernieuw de pagina en probeer opnieuw.',
         server: 'Versturen is niet gelukt. Probeer het opnieuw, of mail ons rechtstreeks.',
       },
@@ -244,9 +330,10 @@ const nl = {
           p: ['Naitvision, btw-nummer BE 0788.569.418. Adres: [INVULLEN: adres]. Vragen over je gegevens stuur je naar info@naitvision.be.'],
         },
         {
-          h: 'Wat het contactformulier verzamelt',
+          h: 'Wat de formulieren verzamelen',
           p: [
-            'Je naam, bedrijf, e-mailadres, telefoonnummer (als je het invult), wat je zoekt en je bericht.',
+            'Contactformulier en wachtlijst: je naam, bedrijf, e-mailadres, telefoonnummer (als je het invult), wat je zoekt en je bericht.',
+            'Contentscan: je naam, bedrijf, je Instagram- of TikTok-naam en je e-mailadres of gsm-nummer.',
             'We gebruiken die gegevens alleen om je aanvraag te beantwoorden en, als we samenwerken, om die samenwerking op te volgen. We verkopen of delen ze niet voor marketing.',
           ],
         },
@@ -272,6 +359,33 @@ const nl = {
             'Je kan altijd vragen welke gegevens we van je hebben, ze laten aanpassen of laten verwijderen. Mail naar info@naitvision.be. Ben je niet tevreden over hoe we ermee omgaan, dan kan je klacht indienen bij de Gegevensbeschermingsautoriteit (gegevensbeschermingsautoriteit.be).',
           ],
         },
+      ],
+    },
+    /** /voorwaarden. Only linked and indexed when `showTerms` is true. */
+    terms: {
+      title: 'Voorwaarden',
+      metaTitle: 'Voorwaarden',
+      metaDescription: `Voorwaarden voor ${offer.name} van Naitvision.`,
+      intro: `Dit zijn de afspraken voor ${offer.name}, in gewone taal.`,
+      sections: [
+        { h: 'Pakket en prijs', p: [`${euro(offer.price)} per maand ${offer.priceNote}, minimum ${offer.minMonths} maanden.`] },
+        { h: 'Betaling', p: ['Je betaalt maandelijks vooraf, voor de shoot.'] },
+        {
+          h: 'Garantie eerste maand',
+          p: [
+            "Ben je niet tevreden over de video's van de eerste maand, dan betalen we die maand terug.",
+            "Voorwaarden: je keurde de scripts goed vóór de shoot, je was aanwezig op de afgesproken shootdag, je meldt het binnen 7 dagen na de oplevering, en je gebruikt de video's van die maand dan niet.",
+            'De garantie gaat over tevredenheid met het werk, niet over views of bereik, en geldt enkel voor de eerste maand.',
+          ],
+        },
+        { h: 'Scripts', p: ['Je keurt de scripts goed tegen een vaste datum. Krijgen we geen antwoord, dan filmen we het voorstel.'] },
+        { h: 'Feedback', p: ['Je krijgt 1 feedbackronde per video. Reageer je niet binnen 48 uur, dan is de video goedgekeurd.'] },
+        { h: 'Shoot verzetten', p: ['Verzetten is gratis tot 48 uur vooraf. Later telt de shoot als gebeurd.'] },
+        { h: 'Posten', p: ["Je post de video's zelf, volgens de postkalender."] },
+        { h: 'Beeldrechten', p: ["Je mag alle opgeleverde video's onbeperkt gebruiken. Wij mogen ze tonen in ons portfolio, tenzij anders afgesproken."] },
+        { h: 'Opzeggen', p: ['Na de minimumperiode kun je opzeggen, met 1 maand opzegtermijn.'] },
+        { h: 'Resultaten', p: ['We geven geen garanties op views of bereik.'] },
+        { h: 'Losse opdrachten', p: ['Losse opdrachten gebeuren op offerte.'] },
       ],
     },
     notFound: {

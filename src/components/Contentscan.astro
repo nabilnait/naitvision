@@ -1,0 +1,57 @@
+---
+/** Free content scan (#contentscan): a short form, sent to /api/contact with type "contentscan". */
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { t, type Lang } from '../i18n';
+import { turnstileSiteKey } from '../lib/turnstile';
+interface Props { lang?: Lang }
+const c = t(Astro.props.lang);
+const s = c.contentscan;
+const F = s.fields;
+const p = c.pages.contact;
+const siteKey = turnstileSiteKey();
+const msgs = JSON.stringify(p.errors);
+---
+<section class="section scan" id={s.id} aria-labelledby={`${s.id}-title`}>
+  <div class="container">
+    <SectionHead title={s.title} lead={s.lead} id={`${s.id}-title`} />
+    <p class="form__off scan__off" role="status" data-form-off="scan-form" hidden>{p.unavailable.replace(' via de gegevens hiernaast', '')}</p>
+    <form class="form scan__form" id="scan-form" novalidate data-form data-type="contentscan" data-msgs={msgs} data-reveal>
+      <div class="scan__row">
+        <div class="field"><label for="s-name">{F.name}</label><input id="s-name" name="name" autocomplete="name" required /><p class="field__err" id="s-name-err" hidden></p></div>
+        <div class="field"><label for="s-company">{F.company}</label><input id="s-company" name="company" autocomplete="organization" required /><p class="field__err" id="s-company-err" hidden></p></div>
+        <div class="field"><label for="s-handle">{F.handle}</label><input id="s-handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={F.handlePlaceholder} required /><p class="field__err" id="s-handle-err" hidden></p></div>
+        <div class="field"><label for="s-contact">{F.contact}</label><input id="s-contact" name="contact" autocomplete="email" placeholder={F.contactPlaceholder} required data-validate="contact" /><p class="field__err" id="s-contact-err" hidden></p></div>
+        <button class="btn btn--solid form__submit scan__submit" type="submit" data-submit data-label={s.submit} data-sending={p.sending}>{s.submit}</button>
+      </div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="scan__foot">
+        <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language="nl" data-turnstile></div>
+        <p class="form__status" role="status" aria-live="polite" data-status hidden></p>
+      </div>
+      <div class="form__success" hidden data-success tabindex="-1">
+        <Icon name="check" size={22} />
+        <p>{s.success}</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .scan__form, .scan__off { margin-top: var(--space-8); }
+  .scan__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: var(--space-4); align-items: start; }
+  .scan__submit { margin-top: calc(var(--fs-label) * 1.2 + var(--space-2)); white-space: nowrap; }
+  .scan__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); min-height: 65px; }
+  @media (max-width: 1100px) {
+    .scan__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scan__submit { grid-column: 1 / -1; margin-top: var(--space-2); width: fit-content; }
+  }
+  @media (max-width: 560px) {
+    .scan__row { grid-template-columns: 1fr; }
+    .scan__submit { width: 100%; }
+  }
+</style>
+
+<script>
+  import '../scripts/forms';
+</script>

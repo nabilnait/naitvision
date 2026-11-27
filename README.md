@@ -38,13 +38,27 @@ With the test secret from `.dev.vars.example`, Turnstile always passes; a fake R
 
 ## Change the text
 
-All copy is in **`src/content/site.ts`**, grouped per section in page order (`business`, `nav`, `hero`, `marquee`, `intro`, `clients`, `impact`, `process`, `services`, `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.notFound`). Components never hold text.
+All copy is in **`src/content/site.ts`**. Components never hold text.
 
-- Anything written as `[INVULLEN: ...]` is **shown with a dashed outline in `npm run dev` only**. A production build drops every sentence that contains one, and leaves out items that end up empty: FAQ questions without an answer, stats without a value, grid items without media, contact details and social links that aren't filled in, empty privacy paragraphs.
-- To review a production build with the placeholders visible: `SHOW_PLACEHOLDERS=1 npm run build`.
-- The clients band appears only once `clients.items` holds at least 4 real names.
-- Hero: `hero.variant` is `'video'` (option B: up to three 9:16 loops side by side at 35% opacity, one on phones, poster first, loop starts once the page is idle). Set it to `'watermark'` for option A (black with the large NV mark).
-- English later: add an `en` object next to `nl` at the bottom of site.ts with the same shape, add `'en'` to `locales` in `astro.config.mjs`, and create pages under `src/pages/en/` that call `t('en')`.
+- **The package:** `offer` at the top of the file holds the name, price, minimum months, maximum clients and `spotsLeft`. The package card, FAQ, terms page and structured data all read from it.
+- **Booking buttons:** every "Plan een gesprek" follows `bookingUrl` (set: opens that link in a new tab; null: /contact) and `offer.spotsLeft` (0: "Zet je op de wachtlijst", to /contact?type=wachtlijst).
+- **WhatsApp:** `whatsapp` (digits only); null hides every WhatsApp button.
+- **Terms:** `/voorwaarden` exists but stays unlinked, out of the sitemap and noindex until `showTerms: true`.
+- Sections in page order: `hero`, `marquee`, `intro` (problem + reels), `process`, `pakket`, `impact` (proof), `contentscan`, `services` (also possible), `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.terms`, `pages.notFound`.
+- Anything written as `[INVULLEN: ...]` is shown with a dashed outline in `npm run dev` only. A production build leaves those sentences and empty items out. Review a build with them visible: `SHOW_PLACEHOLDERS=1 npm run build`.
+- Open fields are listed in [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
+
+## Forms
+
+Both forms post to `/api/contact` (the Worker, `worker/contact.ts`) with a `type`:
+
+| Type | Where | Required | Mail subject |
+| --- | --- | --- | --- |
+| `contact` | /contact | name, company, e-mail, message | `Contact: name (company)` |
+| `wachtlijst` | /contact?type=wachtlijst | same as contact | `Wachtlijst: name (company)` |
+| `contentscan` | home, #contentscan | name, company, Instagram/TikTok, e-mail or BE/NL mobile | `Contentscan: company` |
+
+Every type has a honeypot field and a Turnstile check on the server. Reply-to is the visitor's e-mail (for the contentscan only when they gave an e-mail address).
 
 Design tokens (colours, type scale, spacing) are in `src/styles/tokens.css` and match the Naitvision design system.
 

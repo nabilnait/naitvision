@@ -3,14 +3,17 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Marquee from '../components/Marquee.astro';
 import Intro from '../components/Intro.astro';
-import Clients from '../components/Clients.astro';
-import Impact from '../components/Impact.astro';
 import Process from '../components/Process.astro';
+import Pakket from '../components/Pakket.astro';
+import Impact from '../components/Impact.astro';
+import Contentscan from '../components/Contentscan.astro';
 import Services from '../components/Services.astro';
+import About from '../components/About.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
 import { t, clean, present } from '../i18n';
 const c = t('nl');
+const site = Astro.site!;
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -18,18 +21,46 @@ const faqSchema = {
     .filter((i) => present(i.a) && !i.a.includes('[INVULLEN'))
     .map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: clean(i.a) } })),
 };
+const o = c.offer;
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: o.name,
+  serviceType: "Maandelijkse verticale video's voor sociale media",
+  description: c.meta.defaultDescription,
+  provider: { '@id': new URL('/#business', site).href },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Limburg, België' },
+  url: new URL('/#pakket', site).href,
+  offers: {
+    '@type': 'Offer',
+    price: o.price,
+    priceCurrency: 'EUR',
+    url: new URL('/#pakket', site).href,
+    priceSpecification: {
+      '@type': 'UnitPriceSpecification',
+      price: o.price,
+      priceCurrency: 'EUR',
+      valueAddedTaxIncluded: false,
+      unitCode: 'MON',
+      unitText: 'maand',
+      referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+    },
+  },
+};
 ---
-<Base schema={faqSchema.mainEntity.length ? [faqSchema] : []}>
+<Base schema={[serviceSchema, ...(faqSchema.mainEntity.length ? [faqSchema] : [])]}>
   <Hero />
   <section class="band" aria-label="Wat we maken">
     <Marquee items={c.marquee.primary} />
     <Marquee items={c.marquee.secondary} reverse muted speed={55} />
   </section>
   <Intro />
-  <Clients />
-  <Impact />
   <Process />
+  <Pakket />
+  <Impact />
+  <Contentscan />
   <Services />
+  <About />
   <Faq />
   <FinalCta />
 </Base>
