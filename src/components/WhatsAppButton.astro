@@ -57,7 +57,7 @@ const show = isRealHref(b.whatsapp);
     const covers = () => {
       // Its resting place, not where it is while tucked away (offset* ignore the transform).
       const r = { left: wa.offsetLeft, top: wa.offsetTop, right: wa.offsetLeft + wa.offsetWidth, bottom: wa.offsetTop + wa.offsetHeight, width: wa.offsetWidth, height: wa.offsetHeight };
-      const pad = 8;
+      const pad = 16;
       const pts: [number, number][] = [
         [r.left - pad, r.top - pad], [r.right + pad, r.top - pad], [r.left - pad, r.bottom + pad], [r.right + pad, r.bottom + pad],
         [r.left + r.width / 2, r.top + r.height / 2], [r.left - pad, r.top + r.height / 2], [r.left + r.width / 2, r.top - pad],
@@ -79,7 +79,7 @@ const show = isRealHref(b.whatsapp);
     addEventListener('resize', update);
     mobile.addEventListener('change', update);
     // Content also moves without scrolling (reveal animations, accordions), so check a few times a second too.
-    setInterval(() => { if (!document.hidden && mobile.matches) update(); }, 250);
+    setInterval(() => { if (!document.hidden && mobile.matches) update(); }, 150);
     update();
   }
 </script>
