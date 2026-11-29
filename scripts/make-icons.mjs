@@ -17,7 +17,7 @@ const og = `<html><head><style>${css}
 .sub{font:400 26px I;color:#8a8a85}</style></head><body><div class="wrap">
 <svg class="wm" viewBox="0 0 555 320">${mark}</svg>
 <div class="top"><svg viewBox="0 0 555 320">${mark}</svg>NAITVISION</div>
-<div><div class="words">ELKE MAAND 8 VIDEO'S<br>VOOR JE ZAAK.</div><p class="sub">Wij bedenken, filmen en monteren. Voor ondernemers in Limburg.</p></div>
+<div><div class="words">ELKE WEEK<br>ZICHTBAAR.</div><p class="sub">8 video's per maand voor je zaak. Voor ondernemers in Limburg.</p></div>
 </div></body></html>`;
 
 const icon = (size, pad) => `<html><head><style>html,body{margin:0;background:transparent}
