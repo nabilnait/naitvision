@@ -35,7 +35,7 @@ const localBusiness = {
   areaServed: { '@type': 'AdministrativeArea', name: 'Limburg, België' },
   address: { '@type': 'PostalAddress', addressRegion: 'Limburg', addressCountry: 'BE', ...(isTodo(b.address) || !b.address ? {} : { streetAddress: b.address }) },
   ...(isTodo(b.email) || !b.email ? {} : { email: b.email }),
-  ...(isTodo(b.phone) || !b.phone ? {} : { telephone: b.phone }),
+  ...(isTodo(b.phone) || !b.phone ? {} : { telephone: b.phone.replace(/\s/g, '') }),
   ...(isTodo(b.vat) || !b.vat ? {} : { vatID: b.vat.replace(/[\s.]/g, '') }),
   sameAs: c.socials.map((s) => s.href).filter(isRealHref),
 };

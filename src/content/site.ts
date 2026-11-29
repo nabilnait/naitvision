@@ -33,7 +33,7 @@ const offer = {
   minMonths: 3,
   maxClients: 3,
   /** 0–3 free places. null = no label. 0 = "Volzet" and every "Plan een gesprek" becomes "Zet je op de wachtlijst". */
-  spotsLeft: null as number | null,
+  spotsLeft: 2 as number | null,
 };
 const email = 'info@naitvision.be';
 /** International format, digits only, e.g. '32470123456'. null = no WhatsApp buttons. */
@@ -45,7 +45,7 @@ const nl = {
 
   offer,
   /** Booking link (e.g. Cal.com). null = "Plan een gesprek" goes to /contact. */
-  bookingUrl: null as string | null,
+  bookingUrl: 'https://cal.com/naitvision/15min' as string | null,
   whatsapp,
   email,
   /** Set to true once /voorwaarden is legally checked: it then gets linked, indexed and listed in the sitemap. */
@@ -69,13 +69,13 @@ const nl = {
     region: 'Limburg, België',
     email,
     /** Leave empty to hide. Format as you want it shown, e.g. '+32 470 12 34 56'. */
-    phone: '',
+    phone: '+32 485 10 39 30',
     /** Set at the top of this file (`whatsapp`). */
     whatsapp: whatsapp ?? '',
     /** How the WhatsApp number is shown on the page. */
     whatsappDisplay: '+32 485 10 39 30',
     /** Text that is already filled in when someone opens WhatsApp from the site. */
-    whatsappMessage: 'Hallo Naitvision, ik heb een vraag over ',
+    whatsappMessage: 'Hallo Naitvision, ik heb interesse in het maandpakket.',
     /** Legally required. Shown in the footer and on /privacy as soon as it is filled in. */
     address: '[INVULLEN: adres]',
     /** As shown on the site; the structured data uses it without spaces and dots. */
@@ -183,7 +183,7 @@ const nl = {
     /** `value` is shown big; empty value = stat hidden. `count` + `suffix` drive the count-up. */
     stats: [
       { value: '120M+', count: 120 as number | undefined, suffix: 'M+', label: 'Views voor klanten', labelAbove: true },
-      { value: '', count: undefined as number | undefined, suffix: '', label: 'Projecten', labelAbove: true },
+      { value: '20+', count: 20 as number | undefined, suffix: '+', label: 'Projecten', labelAbove: true },
       { value: '2022', count: 2022 as number | undefined, suffix: '', label: 'Sinds', labelAbove: true },
     ],
     /** Short examples: sector big, result small. */
