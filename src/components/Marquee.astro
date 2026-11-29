@@ -2,11 +2,18 @@
 /** Endless band of words with small dots between them; pauses on hover. */
 interface Props { items: string[]; reverse?: boolean; muted?: boolean; speed?: number; label?: string; class?: string }
 const { items, reverse = false, muted = false, speed = 40, label, class: cls } = Astro.props;
+// Each group must be wider than any screen, or the band shows an empty gap on the right.
+// Rough width at the largest font size (44px): ~22px per letter + ~70px per dot. Aim for 4000px; the script below tops up wider screens.
+const est = items.reduce((w, i) => w + i.length * 22 + 70, 0) || 1;
+const repeats = Math.max(1, Math.ceil(4000 / est));
+const list = Array.from({ length: repeats }, () => items).flat();
+// Keep the loop speed per item the same however many times the list is repeated.
+const duration = speed * repeats;
 ---
-<div class:list={['marquee', reverse && 'marquee--reverse', muted && 'marquee--muted', cls]} style={`--speed:${speed}s`} role={label ? 'region' : undefined} aria-label={label}>
+<div class:list={['marquee', reverse && 'marquee--reverse', muted && 'marquee--muted', cls]} style={`--speed:${duration}s`} data-marquee role={label ? 'region' : undefined} aria-label={label}>
   <div class="marquee__track">
-    <ul class="marquee__group" role="list">{items.map((i) => <li class="marquee__item">{i}</li>)}</ul>
-    <ul class="marquee__group" role="list" aria-hidden="true">{items.map((i) => <li class="marquee__item">{i}</li>)}</ul>
+    <ul class="marquee__group" role="list">{list.map((i, n) => <li class="marquee__item" aria-hidden={n >= items.length ? 'true' : undefined}>{i}</li>)}</ul>
+    <ul class="marquee__group" role="list" aria-hidden="true">{list.map((i) => <li class="marquee__item">{i}</li>)}</ul>
   </div>
 </div>
 
@@ -26,3 +33,23 @@ const { items, reverse = false, muted = false, speed = 40, label, class: cls } =
   @keyframes scroll { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
 </style>
+
+<script>
+  // Safety net for very wide screens: repeat the words until one group is wider than the screen.
+  const fill = () => {
+    for (const m of document.querySelectorAll<HTMLElement>('[data-marquee]')) {
+      const groups = m.querySelectorAll<HTMLElement>('.marquee__group');
+      const base = Number(m.dataset.base || 0) || groups[0].children.length;
+      m.dataset.base = String(base);
+      const originals = Array.from(groups[0].children).slice(0, base);
+      const speed = parseFloat(getComputedStyle(m).getPropertyValue('--speed')) / (groups[0].children.length / base);
+      let guard = 0;
+      while (groups[0].scrollWidth < window.innerWidth + 200 && guard++ < 20) {
+        for (const g of groups) for (const li of originals) { const c = li.cloneNode(true) as HTMLElement; c.setAttribute('aria-hidden', 'true'); g.appendChild(c); }
+      }
+      m.style.setProperty('--speed', `${speed * (groups[0].children.length / base)}s`);
+    }
+  };
+  fill();
+  window.addEventListener('resize', fill);
+</script>
