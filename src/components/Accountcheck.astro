@@ -1,12 +1,12 @@
 ---
-/** Free content scan (#contentscan): a short form, sent to /api/contact with type "contentscan". */
+/** Free account check (#accountcheck): a short form, sent to /api/contact with type "accountcheck". */
 import SectionHead from './SectionHead.astro';
 import Icon from './Icon.astro';
 import { t, type Lang } from '../i18n';
 import { turnstileSiteKey } from '../lib/turnstile';
 interface Props { lang?: Lang }
 const c = t(Astro.props.lang);
-const s = c.contentscan;
+const s = c.accountcheck;
 const F = s.fields;
 const p = c.pages.contact;
 const siteKey = turnstileSiteKey();
@@ -16,7 +16,7 @@ const msgs = JSON.stringify(p.errors);
   <div class="container">
     <SectionHead title={s.title} lead={s.lead} id={`${s.id}-title`} />
     <p class="form__off scan__off" role="status" data-form-off="scan-form" hidden>{p.unavailable.replace(' via de gegevens hiernaast', '')}</p>
-    <form class="form scan__form" id="scan-form" novalidate data-form data-type="contentscan" data-msgs={msgs} data-reveal>
+    <form class="form scan__form" id="scan-form" novalidate data-form data-type="accountcheck" data-msgs={msgs} data-reveal>
       <div class="scan__row">
         <div class="field"><label for="s-name">{F.name}</label><input id="s-name" name="name" autocomplete="name" required /><p class="field__err" id="s-name-err" hidden></p></div>
         <div class="field"><label for="s-company">{F.company}</label><input id="s-company" name="company" autocomplete="organization" required /><p class="field__err" id="s-company-err" hidden></p></div>

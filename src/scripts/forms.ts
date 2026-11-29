@@ -1,5 +1,5 @@
 /**
- * Shared behaviour for every <form data-form> (contact page, contentscan):
+ * Shared behaviour for every <form data-form> (contact page, accountcheck):
  * validation, honeypot, Turnstile (loaded when the form comes near the screen), POST to /api/contact.
  */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -134,7 +134,7 @@ const nl = {
     ] as Media[],
     title: 'Elke week zichtbaar.',
     h1: "8 video's per maand voor je zaak. Jij staat ongeveer een uur voor de camera, wij doen de rest. Voor ondernemers in Limburg.",
-    primary: { label: 'Gratis contentscan', href: '#contentscan' },
+    primary: { label: 'Gratis accountcheck', href: '#accountcheck' },
     secondary: { label: 'Bekijk het pakket', href: '#pakket' },
     scroll: 'Scroll',
   },
@@ -213,11 +213,11 @@ const nl = {
     ],
   },
 
-  /** Free content scan (#contentscan). Sent to /api/contact with type "contentscan". */
-  contentscan: {
-    id: 'contentscan',
+  /** Free account check (#accountcheck). Sent to /api/contact with type "accountcheck". */
+  accountcheck: {
+    id: 'accountcheck',
     title: ['Weet je niet', 'waar te beginnen?'],
-    lead: 'Stuur ons je Instagram of TikTok. Je krijgt binnen een paar dagen 3 video-ideeën op maat van jouw zaak. Gratis.',
+    lead: "Wij bekijken je Instagram of TikTok en nemen een persoonlijke video voor je op: wat ons opvalt, en welke 3 video's wij als eerste voor jouw zaak zouden maken, met de openingszin erbij. Gratis.",
     fields: {
       name: 'Naam',
       company: 'Bedrijf',
@@ -226,7 +226,7 @@ const nl = {
       contact: 'E-mail of gsm',
       contactPlaceholder: 'jij@zaak.be',
     },
-    submit: 'Vraag je contentscan aan',
+    submit: 'Vraag je accountcheck aan',
     success: 'Bedankt. We bekijken je account en sturen je 3 video-ideeën.',
   },
 
@@ -298,7 +298,7 @@ const nl = {
       { label: 'Home', href: '/' },
       { label: 'Het pakket', href: '/#pakket' },
       { label: 'Aanpak', href: '/#aanpak' },
-      { label: 'Contentscan', href: '/#contentscan' },
+      { label: 'Accountcheck', href: '/#accountcheck' },
       { label: 'Contact', href: '/contact' },
     ],
     vatLabel: 'BTW',
@@ -353,7 +353,7 @@ const nl = {
           h: 'Wat de formulieren verzamelen',
           p: [
             'Contactformulier en wachtlijst: je naam, bedrijf, e-mailadres, telefoonnummer (als je het invult), wat je zoekt en je bericht.',
-            'Contentscan: je naam, bedrijf, je Instagram- of TikTok-naam en je e-mailadres of gsm-nummer.',
+            'Accountcheck: je naam, bedrijf, je Instagram- of TikTok-naam en je e-mailadres of gsm-nummer.',
             'We gebruiken die gegevens alleen om je aanvraag te beantwoorden en, als we samenwerken, om die samenwerking op te volgen. We verkopen of delen ze niet voor marketing.',
           ],
         },

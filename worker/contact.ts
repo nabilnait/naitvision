@@ -1,6 +1,6 @@
 /**
  * Form handler: POST /api/contact
- * Types: "contact" (contact page), "wachtlijst" (contact page with ?type=wachtlijst), "contentscan" (home page).
+ * Types: "contact" (contact page), "wachtlijst" (contact page with ?type=wachtlijst), "accountcheck" (home page).
  * Every type: honeypot + Turnstile verified on the server, then one e-mail through Resend.
  * Used by the Worker entry (worker/index.ts). functions/api/contact.ts reuses it on Pages.
  *
@@ -28,8 +28,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^(?:(?:\+|00)32|0)4\d{8}$|^(?:(?:\+|00)31|0)6\d{8}$/;
 const isPhone = (v: string) => PHONE.test(v.replace(/[\s.\-()/]/g, ''));
 
-type FormType = 'contact' | 'wachtlijst' | 'contentscan';
-const TYPES: FormType[] = ['contact', 'wachtlijst', 'contentscan'];
+type FormType = 'contact' | 'wachtlijst' | 'accountcheck';
+const TYPES: FormType[] = ['contact', 'wachtlijst', 'accountcheck'];
 
 export async function handleContact(request: Request, env: ContactEnv): Promise<Response> {
   if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405, { Allow: 'POST' });
@@ -53,7 +53,9 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   // honeypot: bots fill the hidden "website" field
   if (str(body.website)) return json({ ok: true });
 
-  const type: FormType = TYPES.includes(body.type as FormType) ? (body.type as FormType) : 'contact';
+  // 'contentscan' is the old name, still sent by pages cached before the rename.
+  const raw = body.type === 'contentscan' ? 'accountcheck' : body.type;
+  const type: FormType = TYPES.includes(raw as FormType) ? (raw as FormType) : 'contact';
   const name = str(body.name, 200);
   const company = str(body.company, 200);
   const email = str(body.email, 320);
@@ -66,7 +68,7 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
 
   // required fields per type
   const valid =
-    type === 'contentscan'
+    type === 'accountcheck'
       ? !!name && !!company && !!handle && (EMAIL.test(contact) || isPhone(contact))
       : !!name && !!company && !!message && EMAIL.test(email);
   if (!valid) return json({ ok: false, error: 'invalid' }, 400);
@@ -88,10 +90,10 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   let subject: string;
   let intro: string;
   let replyTo: string | undefined;
-  if (type === 'contentscan') {
+  if (type === 'accountcheck') {
     rows = [['Naam', name], ['Bedrijf', company], ['Instagram / TikTok', handle], ['E-mail of gsm', contact]];
-    subject = `Contentscan: ${company}`;
-    intro = 'Nieuwe aanvraag voor een contentscan';
+    subject = `Accountcheck: ${company}`;
+    intro = 'Nieuwe aanvraag voor een accountcheck';
     replyTo = EMAIL.test(contact) ? contact : undefined;
   } else {
     rows = [['Naam', name], ['Bedrijf', company], ['E-mail', email], ['Telefoon', phone || '-'], ['Waarvoor', needs.join(', ') || '-']];

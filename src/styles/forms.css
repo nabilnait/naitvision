@@ -1,4 +1,4 @@
-/* Shared form styles: contact page and contentscan. */
+/* Shared form styles: contact page and accountcheck. */
 .form { display: grid; gap: var(--space-5); align-content: start; }
 .form[hidden] { display: none; }
 .form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }

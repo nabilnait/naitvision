@@ -46,7 +46,7 @@ All copy is in **`src/content/site.ts`**. Components never hold text.
 - **Terms:** `/voorwaarden` exists but stays unlinked, out of the sitemap and noindex until `showTerms: true`.
 - **Reviews:** `reviews` is a plain list of `{ quote, name, company }`; add or remove items freely. No Review schema on purpose.
 - **About photo:** drop `src/assets/broers.jpg` in place and it appears next to the about text.
-- Sections in page order: `hero`, `marquee`, `intro` (problem + reels), `process`, `pakket`, `impact` (proof), `reviews`, `contentscan`, `services` (also possible), `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.terms`, `pages.notFound`.
+- Sections in page order: `hero`, `marquee`, `intro` (problem + reels), `process`, `pakket`, `impact` (proof), `reviews`, `accountcheck`, `services` (also possible), `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.terms`, `pages.notFound`.
 - Anything written as `[INVULLEN: ...]` is shown with a dashed outline in `npm run dev` only. A production build leaves those sentences and empty items out. Review a build with them visible: `SHOW_PLACEHOLDERS=1 npm run build`.
 - Open fields are listed in [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
 
@@ -58,9 +58,9 @@ Both forms post to `/api/contact` (the Worker, `worker/contact.ts`) with a `type
 | --- | --- | --- | --- |
 | `contact` | /contact | name, company, e-mail, message | `Contact: name (company)` |
 | `wachtlijst` | /contact?type=wachtlijst | same as contact | `Wachtlijst: name (company)` |
-| `contentscan` | home, #contentscan | name, company, Instagram/TikTok, e-mail or BE/NL mobile | `Contentscan: company` |
+| `accountcheck` | home, #accountcheck | name, company, Instagram/TikTok, e-mail or BE/NL mobile | `Accountcheck: company` |
 
-Every type has a honeypot field and a Turnstile check on the server. Reply-to is the visitor's e-mail (for the contentscan only when they gave an e-mail address).
+Every type has a honeypot field and a Turnstile check on the server. Reply-to is the visitor's e-mail (for the accountcheck only when they gave an e-mail address).
 
 Design tokens (colours, type scale, spacing) are in `src/styles/tokens.css` and match the Naitvision design system.
 
