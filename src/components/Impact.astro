@@ -28,7 +28,7 @@ const media = s.media.filter((m) => m.media || showTodos);
         {s.examples.map((ex, i) => (
           <li class="impact__example" data-reveal data-delay={String(i * 0.08)}>
             <span class="impact__ex-title">{ex.title}</span>
-            <span class="impact__ex-result">{ex.result}</span>
+            {ex.result && <span class="impact__ex-result">{ex.result}</span>}
           </li>
         ))}
       </ul>

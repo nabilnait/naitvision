@@ -192,10 +192,12 @@ const nl = {
       { value: '20+', count: 20 as number | undefined, suffix: '+', label: 'Projecten', labelAbove: true },
       { value: '2022', count: 2022 as number | undefined, suffix: '', label: 'Sinds', labelAbove: true },
     ],
-    /** Short examples: sector big, result small. */
+    /** Short examples: client big, result small (empty result = name only). */
     examples: [
       { title: 'FPD Academy (voetbalkamp)', result: '10 reels, 5M+ views in 3 dagen' },
-      { title: 'Verandabouwer', result: '360° tour, ±1.000 bezoeken op hun website' },
+      { title: "Bulkmans Veranda's", result: '360° tour, ±1.000 bezoeken op hun website' },
+      { title: 'UPOP', result: '' },
+      { title: 'Frijns Unlimited', result: '' },
     ],
     /** Optional 16:9 clips under the examples. Empty = no row. */
     media: [] as Media[],
