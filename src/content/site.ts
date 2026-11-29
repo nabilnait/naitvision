@@ -148,7 +148,7 @@ const nl = {
     id: 'waarom',
     title: ['Je weet dat', 'je moet posten.'],
     lead: 'Maar je hebt geen tijd, geen ideeën, en filmen voelt ongemakkelijk. Dus blijft je account stil. Dat lossen wij op: wij komen één keer per maand langs en jij krijgt video\'s die klaar zijn om te posten.',
-    /** One line under the lead, in gold. Empty = hidden. */
+    /** One line under the lead, in display type. Empty = hidden. */
     punch: 'Jij kent je vak. Wij weten hoe je het vertelt.',
     /** 9:16 reels. `label` = sector · plaats, shown under the centre card. Empty = no label. */
     reels: [
