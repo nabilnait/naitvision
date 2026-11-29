@@ -133,7 +133,7 @@ const nl = {
       { media: '/media/reel-wellness', alt: '' },
     ] as Media[],
     title: 'Elke week zichtbaar.',
-    h1: "8 video's per maand voor je zaak. Jij staat ongeveer een uur voor de camera, wij doen de rest. Voor ondernemers in Limburg.",
+    h1: "8 video's per maand voor Limburgse ondernemers. Jij vertelt, wij filmen en monteren.",
     primary: { label: 'Gratis accountcheck', href: '#accountcheck' },
     secondary: { label: 'Bekijk het pakket', href: '#pakket' },
     scroll: 'Scroll',
