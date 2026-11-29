@@ -249,12 +249,12 @@ const nl = {
     title: ['Vaak', 'gevraagd'],
     items: [
       { q: 'Wat kost het?', a: `${euro(offer.price)} per maand ${offer.priceNote}, minimum ${offer.minMonths} maanden. Ben je niet tevreden over de eerste maand, dan krijg je je geld terug.` },
+      { q: `Waarom minimum ${offer.minMonths} maanden?`, a: "De eerste maand leren we je zaak en je publiek kennen. Pas na een paar maanden zie je welke video's het best werken, en daar sturen we op bij. Daarna kun je maandelijks opzeggen, met 1 maand opzegtermijn. En ben je niet tevreden over de eerste maand, dan krijg je je geld terug." },
       { q: 'Moet ik zelf iets voorbereiden?', a: 'Nee. Wij schrijven de scripts, jij keurt ze goed. Op de shootdag sta je ongeveer een uur voor de camera. Je mag de tekst in je eigen woorden zeggen.' },
       { q: 'Ik sta niet graag voor de camera.', a: "Dat hoeft niet altijd. Een deel van de video's werkt zonder gezicht: je zaak, je product, je team aan het werk. En wie wel voor de camera staat, helpen we met korte, eenvoudige teksten." },
       { q: 'Hoe vaak komen jullie filmen?', a: 'Eén keer per maand, op een vaste dag die we samen kiezen.' },
       { q: "Posten jullie de video's ook?", a: "Je post ze zelf. Je krijgt een postkalender met datum en caption per video, zodat het maar een paar minuten werk is." },
       { q: 'Wie is eigenaar van de beelden?', a: "Je mag alle opgeleverde video's onbeperkt gebruiken. Wij tonen ze soms in ons portfolio, tenzij je dat liever niet hebt." },
-      { q: 'Hoe lang zit ik vast?', a: `Minimum ${offer.minMonths} maanden. Daarna kun je maandelijks opzeggen, met 1 maand opzegtermijn. En ben je niet tevreden over de eerste maand, dan krijg je je geld terug.` },
       { q: 'Werken jullie ook buiten Limburg?', a: 'We werken vooral in Limburg. Verder kan, met een verplaatsingskost.' },
       { q: 'Kan ik ook één losse opdracht boeken?', a: "Ja. Fotografie, bedrijfsvideo's, aftermovies, 360° tours en livestreams boek je per opdracht." },
     ],
