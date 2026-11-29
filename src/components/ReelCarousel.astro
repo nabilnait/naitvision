@@ -3,23 +3,26 @@
 import MediaSlot from './MediaSlot.astro';
 import Fill from './Fill.astro';
 import Icon from './Icon.astro';
-import { t, type Lang } from '../i18n';
+import { t, present, type Lang } from '../i18n';
 interface Props { reels: { media?: string; webm?: boolean; alt: string; label: string }[]; lang?: Lang }
 const { reels } = Astro.props;
 const c = t(Astro.props.lang);
+/** Labels only when every reel has one (no 1 out of 8). */
+const labelled = reels.length > 0 && reels.every((r) => present(r.label));
+const label = (r: { label: string }) => (labelled ? r.label : '');
 ---
 <div class="reels" data-reels>
   <div class="reels__stage" role="region" aria-roledescription="carrousel" aria-label="Reels" tabindex="0" data-stage>
     {reels.map((r, i) => (
       <figure class="reels__card" data-card={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${reels.length}`}>
         <MediaSlot media={r.media} webm={r.webm} alt={r.alt} play="manual" />
-        <figcaption class="sr-only" data-cap><Fill text={r.label} /></figcaption>
+        <figcaption class="sr-only" data-cap><Fill text={label(r)} /></figcaption>
       </figure>
     ))}
   </div>
   <div class="reels__bar">
     <button class="reels__arrow" type="button" data-prev aria-label={c.ui.prev}><Icon name="arrowLeft" size={20} /></button>
-    <p class="reels__label t-label" aria-live="polite" data-label><Fill text={reels[0]?.label ?? ''} /></p>
+    <p class="reels__label t-label" aria-live="polite" data-label><Fill text={reels[0] ? label(reels[0]) : ''} /></p>
     <button class="reels__arrow" type="button" data-next aria-label={c.ui.next}><Icon name="arrowRight" size={20} /></button>
   </div>
 </div>

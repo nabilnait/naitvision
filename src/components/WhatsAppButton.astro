@@ -1,5 +1,8 @@
 ---
-/** Floating WhatsApp button, bottom right on every page. Hidden while the number is empty. */
+/**
+ * Floating WhatsApp button. Phones and tablets only (hidden from 1024 px).
+ * It steps aside whenever a form, a carousel's arrows, the footer, or any button or field would sit under it.
+ */
 import Icon from './Icon.astro';
 import { t, isRealHref, whatsappHref, type Lang } from '../i18n';
 interface Props { lang?: Lang }
@@ -24,22 +27,59 @@ const show = isRealHref(b.whatsapp);
     background: var(--text); color: var(--bg); text-decoration: none;
     font-family: var(--font-condensed); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase;
     box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
-    transition: background-color .4s var(--ease), color .4s var(--ease), transform .5s var(--ease), opacity .4s var(--ease);
+    transition: background-color .4s var(--ease), color .4s var(--ease), transform .5s var(--ease), opacity .3s var(--ease), visibility 0s linear 0s;
   }
   .wa:hover { background: var(--bg); color: var(--text); }
   .wa:focus-visible { outline-offset: 4px; }
-  :global(html.menu-open) .wa { opacity: 0; pointer-events: none; }
-  .wa.is-tucked { transform: translateY(calc(100% + var(--space-6))); }
+  :global(html.menu-open) .wa,
+  .wa.is-tucked { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(calc(100% + var(--space-6))); transition: transform .5s var(--ease), opacity .3s var(--ease), visibility 0s linear .5s; }
   @media (max-width: 640px) {
     .wa { width: 52px; padding: 0; justify-content: center; right: calc(var(--space-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
     .wa__label { display: none; }
   }
+  @media (min-width: 1024px) { .wa { display: none; } }
 </style>
 <script>
-  // Tuck the button away at the very bottom of the page, so it never covers the footer's legal line.
   const wa = document.querySelector<HTMLElement>('[data-wa]');
-  const footer = document.querySelector('.footer__legal');
-  if (wa && footer) {
-    new IntersectionObserver(([e]) => wa.classList.toggle('is-tucked', e.isIntersecting)).observe(footer);
+  const mobile = window.matchMedia('(max-width: 1023px)');
+  if (wa) {
+    // 1. Zones where it always steps aside: forms, carousel arrows, the footer.
+    const zones = document.querySelectorAll('form[data-form], .reels__bar, [data-reviews-nav], .reviews__track, .footer');
+    const inZone = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? inZone.add(e.target) : inZone.delete(e.target);
+      update();
+    });
+    zones.forEach((z) => io.observe(z));
+
+    // 2. Anything clickable or fillable right under the button.
+    const INTERACTIVE = 'a, button, input, textarea, select, summary, label, [role="button"], [tabindex]:not([tabindex="-1"]), .cf-turnstile';
+    const covers = () => {
+      // Its resting place, not where it is while tucked away (offset* ignore the transform).
+      const r = { left: wa.offsetLeft, top: wa.offsetTop, right: wa.offsetLeft + wa.offsetWidth, bottom: wa.offsetTop + wa.offsetHeight, width: wa.offsetWidth, height: wa.offsetHeight };
+      const pad = 8;
+      const pts: [number, number][] = [
+        [r.left - pad, r.top - pad], [r.right + pad, r.top - pad], [r.left - pad, r.bottom + pad], [r.right + pad, r.bottom + pad],
+        [r.left + r.width / 2, r.top + r.height / 2], [r.left - pad, r.top + r.height / 2], [r.left + r.width / 2, r.top - pad],
+      ];
+      return pts.some(([x, y]) =>
+        document.elementsFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1))
+          .some((el) => el !== wa && !wa.contains(el) && !el.closest('.site-header') && el.closest(INTERACTIVE)));
+    };
+
+    let raf = 0;
+    function update() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!mobile.matches) return;
+        wa!.classList.toggle('is-tucked', inZone.size > 0 || covers());
+      });
+    }
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    mobile.addEventListener('change', update);
+    // Content also moves without scrolling (reveal animations, accordions), so check a few times a second too.
+    setInterval(() => { if (!document.hidden && mobile.matches) update(); }, 250);
+    update();
   }
 </script>

@@ -39,6 +39,10 @@ export const present = (s: string | undefined | null) => clean(s) !== '';
 export const whatsappHref = (number: string, message = '') =>
   `https://wa.me/${number.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 
+/** "Straat 1, 3600 Genk", or '' while any part is empty. */
+export const addressLine = (a: { street: string; postalCode: string; locality: string }) =>
+  a.street.trim() && a.postalCode.trim() && a.locality.trim() ? `${a.street.trim()}, ${a.postalCode.trim()} ${a.locality.trim()}` : '';
+
 /** True when a link points somewhere real. */
 export const isRealHref = (s: string | undefined | null) => !!s && !isTodo(s);
 

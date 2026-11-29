@@ -7,7 +7,12 @@ const s = t(Astro.props.lang).intro;
 ---
 <section class="section intro" id={s.id} aria-labelledby={`${s.id}-title`}>
   <div class="container">
-    <SectionHead title={s.title} lead={s.lead} id={`${s.id}-title`} />
+    <SectionHead title={s.title} id={`${s.id}-title`}>
+      <div class="head__lead intro__lead">
+        {s.lead && <p class="t-lead" data-reveal data-delay="0.15">{s.lead}</p>}
+        {s.punch && <p class="intro__punch" data-reveal data-delay="0.25">{s.punch}</p>}
+      </div>
+    </SectionHead>
     <div class="intro__reels" data-reveal>
       <ReelCarousel reels={s.reels} lang={Astro.props.lang} />
     </div>
@@ -15,5 +20,8 @@ const s = t(Astro.props.lang).intro;
 </section>
 <style>
   .intro { padding-bottom: calc(var(--section-pad) * .7); }
+  .intro__lead { display: grid; gap: var(--space-5); max-width: var(--measure-lead); }
+  .intro__lead .t-lead { margin: 0; }
+  .intro__punch { margin: 0; color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lead); line-height: 1.35; }
   .intro__reels { margin-top: var(--space-8); }
 </style>

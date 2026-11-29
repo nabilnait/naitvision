@@ -76,8 +76,9 @@ const nl = {
     whatsappDisplay: '+32 485 10 39 30',
     /** Text that is already filled in when someone opens WhatsApp from the site. */
     whatsappMessage: 'Hallo Naitvision, ik heb interesse in het maandpakket.',
-    /** Legally required. Shown in the footer and on /privacy as soon as it is filled in. */
-    address: '[INVULLEN: adres]',
+    /** Legally required. Shown in the footer and in the structured data once street, postcode and municipality are filled in. */
+    address: { street: '', postalCode: '', locality: '' },
+    instagram: { handle: '@naitvision', href: 'https://www.instagram.com/naitvision' },
     /** As shown on the site; the structured data uses it without spaces and dots. */
     vat: 'BE 0788.569.418',
   },
@@ -94,6 +95,9 @@ const nl = {
     whatsappButton: 'WhatsApp',
     whatsappAria: 'Stuur ons een bericht via WhatsApp (opent WhatsApp)',
     socialsLabel: 'Volg ons',
+    reviewsPrev: 'Vorige reviews',
+    reviewsNext: 'Volgende reviews',
+    stars: '5 op 5 sterren',
   },
 
   nav: [
@@ -136,7 +140,7 @@ const nl = {
   },
 
   marquee: {
-    primary: ['Reels', 'TikTok', 'YouTube Shorts', 'Fotografie', 'Aftermovies', 'Events', '360° tours', 'Livestreams'],
+    primary: ["8 video's", '1 shootdag', 'Opbouw per video', 'Postkalender', 'Maandrapport', 'Profielcheck'],
     secondary: ['Horeca', 'Wellness', 'Retail', 'Bouw', 'Events', 'Sport'],
   },
 
@@ -144,10 +148,12 @@ const nl = {
     id: 'waarom',
     title: ['Je weet dat', 'je moet posten.'],
     lead: 'Maar je hebt geen tijd, geen ideeën, en filmen voelt ongemakkelijk. Dus blijft je account stil. Dat lossen wij op: wij komen één keer per maand langs en jij krijgt video\'s die klaar zijn om te posten.',
+    /** One line under the lead, in gold. Empty = hidden. */
+    punch: 'Jij kent je vak. Wij weten hoe je het vertelt.',
     /** 9:16 reels. `label` = sector · plaats, shown under the centre card. Empty = no label. */
     reels: [
       { media: '/media/reel-barber', alt: 'Reel in een barbershop', label: '' },
-      { media: '/media/reel-wellness', alt: 'Reel van een wellnessavond', label: 'Wellness · Dilsen' },
+      { media: '/media/reel-wellness', alt: 'Reel van een wellnessavond', label: '' },
       { media: '/media/reel-markt', alt: 'Reel op de markt met een ondernemer', label: '' },
       { media: '/media/reel-voetbalkamp', alt: 'Reel van een jeugdvoetbalkamp', label: '' },
       { media: '/media/reel-autodealer', alt: 'Reel bij een autodealer', label: '' },
@@ -163,7 +169,7 @@ const nl = {
     title: ['Één systeem.', 'Geen gedoe.'],
     perMonth: '/maand',
     includes: [
-      'Contentplan en scripts, klaar om af te lezen',
+      'Contentplan en opbouw per video, uit een kort gesprek met jou',
       '1 shootdag bij jou, ongeveer een uur voor de camera',
       "8 afgewerkte verticale video's (Reels, TikTok, Shorts)",
       'Postkalender met captions',
@@ -188,9 +194,8 @@ const nl = {
     ],
     /** Short examples: sector big, result small. */
     examples: [
-      { title: 'Wellness, Dilsen', result: '1 reel, 120k views' },
-      { title: 'Jeugdvoetbalkamp', result: '10 reels, 5M+ views in 3 dagen' },
-      { title: 'Feestzaal, Antwerpen', result: 'Foto en video bij de opening' },
+      { title: 'FPD Academy (voetbalkamp)', result: '10 reels, 5M+ views in 3 dagen' },
+      { title: 'Verandabouwer', result: '360° tour, ±1.000 bezoeken op hun website' },
     ],
     /** Optional 16:9 clips under the examples. Empty = no row. */
     media: [] as Media[],
@@ -202,8 +207,8 @@ const nl = {
     lead: '',
     steps: [
       { title: 'Gesprek', text: '15 minuten. We bekijken je zaak en je socials.' },
-      { title: 'Scripts', text: "Wij schrijven de video's. Jij keurt ze goed." },
-      { title: 'Shootdag', text: 'We filmen bij jou. Jij staat ongeveer een uur voor de camera.' },
+      { title: 'Opbouw', text: 'Wij stellen de vragen, jij vertelt. Wij maken er de opbouw van elke video van. Jij zegt enkel ok.' },
+      { title: 'Shootdag', text: 'We filmen bij jou. Je vertelt in je eigen woorden, met de kernpunten voor je. Ongeveer een uur voor de camera.' },
       { title: 'Oplevering', text: "8 video's, klaar om te posten." },
     ],
   },
@@ -241,8 +246,23 @@ const nl = {
   about: {
     id: 'over-ons',
     title: ['Twee broers.', 'Één blik.'],
+    /** Photo: put it at src/assets/broers.jpg (≥1600 px wide). Missing file = text only. */
+    photoAlt: 'De twee broers van Naitvision',
     text: `Naitvision is een productiehuis uit Limburg, opgericht in 2022 door twee broers. Wij doen alles zelf: van het plan tot de opname en de montage. Je werkt rechtstreeks met de mensen die je content maken, zonder tussenpersonen of doorgeefluik. We werken met maximaal ${offer.maxClients} bedrijven tegelijk, zodat elk bedrijf onze volle aandacht krijgt.`,
   },
+
+  /** Client reviews (#reviews), shown right after "Beeld dat werkt". Add or remove items freely. No dates are shown. */
+  reviewsSection: {
+    id: 'reviews',
+    title: ['Wat klanten', 'zeggen.'],
+  },
+  reviews: [
+    { quote: 'Vriendelijk, betrouwbaar en bekwaam. Ze denken voor je en werken naar de beste uitkomst toe.', name: 'I.C.', company: "IMC Catering – O'Délices" },
+    { quote: 'Professioneel en uitstekend werk. Een aanrader om je diensten of producten in beeld te brengen.', name: 'I.J.', company: 'Frijns Unlimited' },
+    { quote: 'Van het eerste contact tot het eindresultaat verliep de samenwerking professioneel en heel vlot.', name: 'N.', company: 'De Link Asse' },
+    { quote: 'Creatief, meedenkend en werk van de hoogste kwaliteit. Altijd een aangename en vlotte samenwerking.', name: 'M.C.', company: 'Fresh Tray' },
+    { quote: 'Samenwerken met Naitvision was altijd top, zowel in communicatie als in beeld. Ze filmen je niet alleen, ze denken ook mee over ideeën die je verder brengen.', name: 'O.N.', company: 'OussiFooty' },
+  ] as { quote: string; name: string; company: string }[],
 
   faq: {
     id: 'faq',
@@ -250,8 +270,8 @@ const nl = {
     items: [
       { q: 'Wat kost het?', a: `${euro(offer.price)} per maand ${offer.priceNote}, minimum ${offer.minMonths} maanden. Ben je niet tevreden over de eerste maand, dan krijg je je geld terug.` },
       { q: `Waarom minimum ${offer.minMonths} maanden?`, a: "De eerste maand leren we je zaak en je publiek kennen. Pas na een paar maanden zie je welke video's het best werken, en daar sturen we op bij. Daarna kun je maandelijks opzeggen, met 1 maand opzegtermijn. En ben je niet tevreden over de eerste maand, dan krijg je je geld terug." },
-      { q: 'Moet ik zelf iets voorbereiden?', a: 'Nee. Wij schrijven de scripts, jij keurt ze goed. Op de shootdag sta je ongeveer een uur voor de camera. Je mag de tekst in je eigen woorden zeggen.' },
-      { q: 'Ik sta niet graag voor de camera.', a: "Dat hoeft niet altijd. Een deel van de video's werkt zonder gezicht: je zaak, je product, je team aan het werk. En wie wel voor de camera staat, helpen we met korte, eenvoudige teksten." },
+      { q: 'Moet ik zelf iets voorbereiden?', a: 'Bijna niets. Eén keer per maand stellen we je een paar vragen over je zaak, in een kort telefoontje of via spraakberichten, wanneer het jou past. Daar maken wij de opbouw van elke video van. Op de shootdag vertel je het in je eigen woorden, met de kernpunten voor je.' },
+      { q: 'Ik sta niet graag voor de camera.', a: "Dat hoeft niet altijd. Een deel van de video's werkt zonder gezicht: je zaak, je product, je team aan het werk. En wie wel voor de camera staat, hoeft niets uit het hoofd te leren: je vertelt over je eigen vak, met de kernpunten voor je." },
       { q: 'Hoe vaak komen jullie filmen?', a: 'Eén keer per maand, op een vaste dag die we samen kiezen.' },
       { q: "Posten jullie de video's ook?", a: "Je post ze zelf. Je krijgt een postkalender met datum en caption per video, zodat het maar een paar minuten werk is." },
       { q: 'Wie is eigenaar van de beelden?', a: "Je mag alle opgeleverde video's onbeperkt gebruiken. Wij tonen ze soms in ons portfolio, tenzij je dat liever niet hebt." },
@@ -374,11 +394,11 @@ const nl = {
           h: 'Garantie eerste maand',
           p: [
             "Ben je niet tevreden over de video's van de eerste maand, dan betalen we die maand terug.",
-            "Voorwaarden: je keurde de scripts goed vóór de shoot, je was aanwezig op de afgesproken shootdag, je meldt het binnen 7 dagen na de oplevering, en je gebruikt de video's van die maand dan niet.",
+            "Voorwaarden: je keurde de opbouw goed vóór de shoot, je was aanwezig op de afgesproken shootdag, je meldt het binnen 7 dagen na de oplevering, en je gebruikt de video's van die maand dan niet.",
             'De garantie gaat over tevredenheid met het werk, niet over views of bereik, en geldt enkel voor de eerste maand.',
           ],
         },
-        { h: 'Scripts', p: ['Je keurt de scripts goed tegen een vaste datum. Krijgen we geen antwoord, dan filmen we het voorstel.'] },
+        { h: 'Opbouw', p: ['Goedkeuring tegen een vaste datum. Geen antwoord = we filmen het voorstel.'] },
         { h: 'Feedback', p: ['Je krijgt 1 feedbackronde per video. Reageer je niet binnen 48 uur, dan is de video goedgekeurd.'] },
         { h: 'Shoot verzetten', p: ['Verzetten is gratis tot 48 uur vooraf. Later telt de shoot als gebeurd.'] },
         { h: 'Posten', p: ["Je post de video's zelf, volgens de postkalender."] },

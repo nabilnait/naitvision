@@ -41,7 +41,7 @@ const hasDirect = [b.whatsapp, b.email, b.phone].some(showDetail);
         </fieldset>
         <div class="field"><label for="f-message">{F.message}</label><textarea id="f-message" name="message" rows="6" placeholder={F.messagePlaceholder} required></textarea><p class="field__err" id="f-message-err" hidden></p></div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language="nl" data-turnstile></div>
+        <div class="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-language="nl" data-appearance="interaction-only" data-turnstile></div>
         <div class="form__foot">
           <button class="btn btn--solid form__submit" type="submit" data-submit data-label={p.submit} data-sending={p.sending}>{p.submit}</button>
           <p class="form__status" role="status" aria-live="polite" data-status hidden></p>

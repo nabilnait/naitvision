@@ -1,16 +1,37 @@
 ---
-/** "Twee broers. Één blik." – text only. */
+/** "Twee broers. Één blik." Text, plus the photo from src/assets/broers.jpg once that file exists. */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import SectionHead from './SectionHead.astro';
 import { t, type Lang } from '../i18n';
 interface Props { lang?: Lang }
 const s = t(Astro.props.lang).about;
+const found = import.meta.glob<{ default: ImageMetadata }>('../assets/broers.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(found)[0]?.default;
 ---
-<section class="section about" id={s.id} aria-labelledby={`${s.id}-title`}>
+<section class:list={['section', 'about', photo && 'about--photo']} id={s.id} aria-labelledby={`${s.id}-title`}>
   <div class="container">
-    <SectionHead title={s.title} lead={s.text} id={`${s.id}-title`} />
+    {photo ? (
+      <div class="about__grid">
+        <div class="about__text">
+          <SectionHead title={s.title} lead={s.text} id={`${s.id}-title`} />
+        </div>
+        <div class="about__photo" data-reveal>
+          <Image src={photo} alt={s.photoAlt} width={800} densities={[1, 2]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    ) : (
+      <SectionHead title={s.title} lead={s.text} id={`${s.id}-title`} />
+    )}
   </div>
 </section>
 <style>
   .about :global(.head) { align-items: start; border-bottom: 0; padding-bottom: 0; }
   .about :global(.head__lead) { max-width: 52ch; }
+  .about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+  .about--photo :global(.head) { grid-template-columns: 1fr; gap: var(--space-6); }
+  .about--photo :global(.head__lead) { justify-self: start; }
+  .about__photo { overflow: hidden; border-radius: var(--radius-sm); aspect-ratio: 4 / 5; background: var(--placeholder); }
+  .about__photo :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (max-width: 760px) { .about__grid { grid-template-columns: 1fr; gap: var(--space-7); } }
 </style>

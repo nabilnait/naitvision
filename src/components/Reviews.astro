@@ -1,0 +1,87 @@
+---
+/** Client reviews: a horizontal row with scroll-snap. Desktop: about three cards and arrows. Phone: swipe, one card and a bit of the next. */
+import Lines from './Lines.astro';
+import Icon from './Icon.astro';
+import { t, present, type Lang } from '../i18n';
+interface Props { lang?: Lang }
+const c = t(Astro.props.lang);
+const s = c.reviewsSection;
+const items = c.reviews.filter((r) => present(r.quote));
+const star = '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>';
+---
+{items.length > 0 && (
+  <section class="section reviews" id={s.id} aria-labelledby={`${s.id}-title`} data-reviews>
+    <div class="container">
+      <div class="reviews__head">
+        <Lines lines={s.title} id={`${s.id}-title`} />
+        <div class="reviews__nav" data-reviews-nav>
+          <button class="reviews__arrow" type="button" aria-label={c.ui.reviewsPrev} data-prev disabled><Icon name="arrowLeft" size={20} /></button>
+          <button class="reviews__arrow" type="button" aria-label={c.ui.reviewsNext} data-next><Icon name="arrowRight" size={20} /></button>
+        </div>
+      </div>
+      <ul class="reviews__track" role="list" tabindex="0" aria-label={s.title.join(' ')} data-track>
+        {items.map((r) => (
+          <li class="reviews__card">
+            <figure>
+              <span class="reviews__stars" role="img" aria-label={c.ui.stars}>
+                {Array.from({ length: 5 }, () => <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor" set:html={star} />)}
+              </span>
+              <blockquote class="reviews__quote"><p>“{r.quote}”</p></blockquote>
+              <figcaption class="reviews__who">{r.name}{r.company && <> · {r.company}</>}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .reviews__head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-6); padding-bottom: var(--space-7); border-bottom: 1px solid var(--line); }
+  .reviews__nav { display: flex; gap: var(--space-3); }
+  .reviews__arrow { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; color: var(--text); cursor: pointer; transition: background-color .4s var(--ease), color .4s var(--ease), opacity .3s var(--ease); }
+  .reviews__arrow:hover:not([disabled]) { background: var(--text); color: var(--bg); }
+  .reviews__arrow[disabled] { opacity: .3; cursor: default; }
+  .reviews__track {
+    --gap: var(--space-5);
+    display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); gap: var(--gap);
+    margin: var(--space-7) 0 0; padding: 0 0 var(--space-3); list-style: none;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .reviews__track::-webkit-scrollbar { display: none; }
+  .reviews__track:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+  .reviews__card { scroll-snap-align: start; display: flex; }
+  .reviews__card figure { display: flex; flex-direction: column; gap: var(--space-5); width: 100%; margin: 0; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+  .reviews__stars { display: inline-flex; gap: 3px; color: var(--text); }
+  .reviews__quote { flex: 1; margin: 0; font-size: var(--fs-lead); line-height: 1.55; }
+  .reviews__quote p { margin: 0; }
+  .reviews__who { font-family: var(--font-condensed); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 1023px) { .reviews__track { grid-auto-columns: calc((100% - var(--gap)) / 2); } }
+  @media (max-width: 760px) {
+    .reviews__nav { display: none; }
+    .reviews__track { --gap: var(--space-4); grid-auto-columns: 84%; }
+    .reviews__card figure { padding: var(--space-5); }
+    .reviews__quote { font-size: 1.0625rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .reviews__track { scroll-behavior: auto; } }
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reviews]')) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const step = () => {
+      const card = track.querySelector<HTMLElement>('.reviews__card');
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.offsetWidth + gap : track.clientWidth;
+    };
+    const sync = () => {
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+</script>

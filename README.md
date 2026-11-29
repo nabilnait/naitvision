@@ -44,7 +44,9 @@ All copy is in **`src/content/site.ts`**. Components never hold text.
 - **Booking buttons:** every "Plan een gesprek" follows `bookingUrl` (set: opens that link in a new tab; null: /contact) and `offer.spotsLeft` (0: "Zet je op de wachtlijst", to /contact?type=wachtlijst).
 - **WhatsApp:** `whatsapp` (digits only); null hides every WhatsApp button.
 - **Terms:** `/voorwaarden` exists but stays unlinked, out of the sitemap and noindex until `showTerms: true`.
-- Sections in page order: `hero`, `marquee`, `intro` (problem + reels), `process`, `pakket`, `impact` (proof), `contentscan`, `services` (also possible), `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.terms`, `pages.notFound`.
+- **Reviews:** `reviews` is a plain list of `{ quote, name, company }`; add or remove items freely. No Review schema on purpose.
+- **About photo:** drop `src/assets/broers.jpg` in place and it appears next to the about text.
+- Sections in page order: `hero`, `marquee`, `intro` (problem + reels), `process`, `pakket`, `impact` (proof), `reviews`, `contentscan`, `services` (also possible), `about`, `faq`, `finalCta`, `footer`, then `pages.contact`, `pages.privacy`, `pages.terms`, `pages.notFound`.
 - Anything written as `[INVULLEN: ...]` is shown with a dashed outline in `npm run dev` only. A production build leaves those sentences and empty items out. Review a build with them visible: `SHOW_PLACEHOLDERS=1 npm run build`.
 - Open fields are listed in [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md).
 

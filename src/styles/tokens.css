@@ -13,6 +13,8 @@
   --line-strong: rgba(241, 240, 234, 0.4);
   --success: #6fc2c9;
   --danger: #e8735a;
+  /* the one gold line in the problem section (Intro), nowhere else */
+  --gold: #d4b26a;
   /* places label only (SpotsDot), nowhere else */
   --spots-open: #4ade80;
   --spots-last: #f5a524;
