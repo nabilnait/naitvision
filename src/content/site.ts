@@ -32,7 +32,7 @@ const offer = {
   priceNote: 'excl. btw',
   minMonths: 3,
   maxClients: 3,
-  /** 0–3 free places. null = no label. 0 = "Volzet" and every "Plan een gesprek" becomes "Zet je op de wachtlijst". */
+  /** 0–3 free places. null = no label. 0 = "Volzet · wachtlijst open" and every "Plan een gesprek" becomes "Zet je op de wachtlijst". */
   spotsLeft: 2 as number | null,
 };
 const email = 'info@naitvision.be';
@@ -106,7 +106,7 @@ const nl = {
     plan: 'Plan een gesprek',
     waitlist: 'Zet je op de wachtlijst',
     whatsapp: 'WhatsApp ons',
-    spotsFull: 'Volzet',
+    spotsFull: 'Volzet · wachtlijst open',
     spotsOne: 'Nog 1 plaats vrij',
     /** {n} and {max} are filled in */
     spotsMany: 'Nog {n} van {max} plaatsen vrij',

@@ -45,7 +45,14 @@ export const isRealHref = (s: string | undefined | null) => !!s && !isTodo(s);
 /** A contact detail or link: real, or a placeholder that may be shown in dev. */
 export const showDetail = (s: string | undefined | null) => isRealHref(s) || (showTodos && !!s);
 
-/** "Nog 2 van 3 plaatsen vrij", "Nog 1 plaats vrij", "Volzet", or null when `offer.spotsLeft` is null. */
+/** Colour level of the places dot: open (2+), last (1), full (0), or null when there is no label. */
+export function spotsLevel(c: SiteContent): 'open' | 'last' | 'full' | null {
+  const n = c.offer.spotsLeft;
+  if (n === null || n === undefined || Number.isNaN(n)) return null;
+  return n <= 0 ? 'full' : n === 1 ? 'last' : 'open';
+}
+
+/** "Nog 2 van 3 plaatsen vrij", "Nog 1 plaats vrij", "Volzet · wachtlijst open", or null when `offer.spotsLeft` is null. */
 export function spotsLabel(c: SiteContent): string | null {
   const n = c.offer.spotsLeft;
   if (n === null || n === undefined || Number.isNaN(n)) return null;

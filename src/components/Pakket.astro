@@ -2,6 +2,7 @@
 /** The monthly package (#pakket): the visual centre of the page. Values come from `offer` in site.ts. */
 import Lines from './Lines.astro';
 import Icon from './Icon.astro';
+import SpotsDot from './SpotsDot.astro';
 import { t, spotsLabel, planCta, euro, type Lang } from '../i18n';
 interface Props { lang?: Lang }
 const c = t(Astro.props.lang);
@@ -17,7 +18,7 @@ const conditions = s.conditions.replace('{min}', String(o.minMonths)).replace('{
     <article class="offer" data-reveal aria-label={o.name}>
       <div class="offer__head">
         <h3 class="offer__name">{o.name}</h3>
-        {spots && <p class="offer__spots t-label"><span aria-hidden="true"></span>{spots}</p>}
+        {spots && <p class="offer__spots t-label"><SpotsDot lang={Astro.props.lang} />{spots}</p>}
         <p class="offer__price">
           <span class="offer__amount">{euro(o.price)}</span>
           <span class="offer__per">{s.perMonth} {o.priceNote}</span>
@@ -53,7 +54,6 @@ const conditions = s.conditions.replace('{min}', String(o.minMonths)).replace('{
   .offer__foot { grid-area: foot; display: grid; gap: var(--space-5); align-content: end; }
   .offer__name { font-family: var(--font-condensed); font-weight: 600; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
   .offer__spots { display: inline-flex; align-items: center; gap: var(--space-2); width: fit-content; padding: var(--space-2) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); }
-  .offer__spots span { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--text); }
   .offer__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); margin: var(--space-4) 0 0; }
   .offer__amount { font-family: var(--font-display); font-weight: 600; font-size: clamp(4rem, 9vw, 8rem); line-height: .85; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .offer__per { color: var(--muted); font-size: var(--fs-lead); }
